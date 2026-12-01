@@ -1,0 +1,168 @@
+<!-- Skip link — first focusable element for keyboard users -->
+<a href="#main"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-leaf-950 focus:px-5 focus:py-3 focus:text-white">
+  Skip to content
+</a>
+
+<header [class]="'sticky top-0 z-50 border-b transition-[background,box-shadow,border-color] duration-300 ' +
+  (scrolled() ? 'border-black/[0.06] bg-white/90 shadow-[0_6px_24px_-12px_rgb(22_58_36/0.18)] backdrop-blur-xl' : 'border-black/[0.06] bg-white')">
+  <div [class]="'mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 transition-[height] duration-300 sm:px-6 lg:px-8 ' + (scrolled() ? 'h-16' : 'h-[4.5rem]')">
+    <!-- Brand lockup: mark │ wordmark -->
+    <a routerLink="/" class="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-500" aria-label="Nueva Asha Foundation — home">
+      <img src="/images/logo.png" alt="" width="600" height="739" loading="eager" [class]="'w-auto transition-all duration-300 ' + (scrolled() ? 'h-10' : 'h-12')" />
+      <span aria-hidden="true" class="hidden h-8 w-px bg-black/10 sm:block"></span>
+      <span class="leading-none">
+        <span class="block font-display text-[1.2rem] font-semibold tracking-tight text-leaf-950">Nueva Asha</span>
+        <span class="mt-1 block text-[9.5px] font-semibold uppercase tracking-[0.32em] text-ink/50">Foundation</span>
+      </span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav aria-label="Main" class="hidden min-w-0 lg:block">
+      <ul class="flex items-center gap-0.5 xl:gap-1">
+        @for (n of nav; track n.label) {
+          @if (n.mega) {
+            <li #mega class="relative" (mouseenter)="openSoon()" (mouseleave)="closeSoon()">
+              <button type="button" [class]="item(isProject() || megaOpen())" [attr.aria-expanded]="megaOpen()" aria-controls="mega-projects" (click)="megaOpen.set(!megaOpen())">
+                {{ n.label }}
+                <app-icon name="chevron" [class]="'h-4 w-4 transition-transform duration-200 ' + (megaOpen() ? 'rotate-180' : '')" />
+                <span aria-hidden="true" [class]="dot(isProject())"></span>
+              </button>
+
+              <!-- Mega menu -->
+              <div id="mega-projects"
+                [class]="'absolute left-1/2 top-full w-176 -translate-x-1/2 pt-4 transition-all duration-200 ' + (megaOpen() ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0')">
+                <div class="grid grid-cols-5 gap-2 overflow-hidden rounded-3xl bg-white p-2 shadow-2xl shadow-leaf-950/15 ring-1 ring-black/5">
+                  <!-- Featured -->
+                  <a routerLink="/projects/naf-stars" (click)="megaOpen.set(false)" class="mesh-dark group relative col-span-2 flex flex-col justify-end overflow-hidden rounded-2xl p-5 text-white">
+                    <app-icon name="star" class="twinkle absolute right-4 top-4 h-8 w-8 text-gold-400" />
+                    <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Flagship Program</span>
+                    <span class="mt-2 font-display text-2xl leading-tight">NAF Stars 2025</span>
+                    <span class="mt-1 text-sm text-white/70">100 Girls. 1 Mission. New Hope</span>
+                    <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300">
+                      View program <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" />
+                    </span>
+                  </a>
+
+                  <!-- Project list -->
+                  <ul class="col-span-3 flex flex-col">
+                    @for (p of projects(); track p.href) {
+                      <li>
+                        <a [routerLink]="p.href" (click)="megaOpen.set(false)" [attr.aria-current]="pathname() === p.href ? 'page' : null"
+                          [class]="'group flex items-center gap-4 rounded-2xl p-3 transition ' + (pathname() === p.href ? 'bg-leaf-50' : 'hover:bg-cream')">
+                          <span class="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                            <app-fit-image [src]="p.image" alt="" sizes="56px" />
+                          </span>
+                          <span class="min-w-0 flex-1">
+                            <span class="block font-semibold text-leaf-950">{{ p.name }}</span>
+                            <span class="mt-0.5 line-clamp-1 block text-sm text-muted">{{ p.blurb }}</span>
+                          </span>
+                          <app-icon name="arrow" class="h-4 w-4 text-leaf-600 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                        </a>
+                      </li>
+                    }
+                    <li class="mt-auto border-t border-black/5 px-3 pb-1 pt-3">
+                      <a routerLink="/projects" (click)="megaOpen.set(false)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 hover:text-violet-700">
+                        All projects <app-icon name="arrow" class="h-4 w-4" />
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </li>
+          } @else {
+            <li [class]="n.wide ? 'hidden xl:block' : ''">
+              <a [routerLink]="n.href" [class]="item(isOn(n)) + (n.wide ? ' hidden xl:inline-flex' : '')" [attr.aria-current]="isOn(n) ? 'page' : null">
+                {{ n.label }}
+                <span aria-hidden="true" [class]="dot(isOn(n))"></span>
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-3">
+      <a [routerLink]="links.donate"
+        class="group hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-violet-600 px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(94_63_151/0.6)] transition hover:bg-violet-700 hover:shadow-[0_10px_22px_-8px_rgb(94_63_151/0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 active:scale-[0.98] sm:inline-flex">
+        <app-icon name="heart" class="h-4 w-4 text-gold-300 transition group-hover:scale-110" />
+        Donate Now
+      </a>
+
+      <button #burger type="button" (click)="drawer.set(true)"
+        class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-leaf-950 ring-1 ring-black/10 lg:hidden"
+        [attr.aria-expanded]="drawer()" aria-controls="mobile-drawer">
+        Menu
+        <span class="flex flex-col gap-1" aria-hidden="true">
+          <span class="h-0.5 w-4 rounded bg-current"></span>
+          <span class="h-0.5 w-4 rounded bg-current"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ───── Mobile drawer ───── -->
+<div [class]="'fixed inset-0 z-60 lg:hidden ' + (drawer() ? '' : 'pointer-events-none')" [attr.aria-hidden]="!drawer()">
+  <div (click)="closeDrawer()" [class]="'absolute inset-0 bg-leaf-950/50 backdrop-blur-sm transition-opacity duration-300 ' + (drawer() ? 'opacity-100' : 'opacity-0')"></div>
+  <div #drawerPanel id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site menu"
+    [class]="'absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-cream shadow-2xl transition-transform duration-300 ease-out ' + (drawer() ? 'translate-x-0' : 'translate-x-full')">
+    <div class="flex h-20 items-center justify-between border-b border-black/5 px-5">
+      <a routerLink="/" (click)="drawer.set(false)" class="flex items-center gap-2.5" [attr.tabindex]="drawer() ? 0 : -1">
+        <img src="/images/logo.png" alt="" width="600" height="739" class="h-11 w-auto" />
+        <span class="font-display text-lg font-semibold text-leaf-950">Nueva Asha</span>
+      </a>
+      <button type="button" (click)="closeDrawer()" [attr.tabindex]="drawer() ? 0 : -1" aria-label="Close menu"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl leading-none ring-1 ring-black/10">×</button>
+    </div>
+
+    <nav aria-label="Mobile" class="flex-1 overflow-y-auto px-5 py-6">
+      <ul class="space-y-1">
+        @for (n of nav; track n.label) {
+          <li>
+            <a [routerLink]="n.href" [attr.tabindex]="drawer() ? 0 : -1" (click)="drawer.set(false)"
+              [class]="'flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl transition ' + (isOn(n) ? 'bg-white text-leaf-900 ring-1 ring-black/5' : 'text-leaf-950 hover:bg-white')">
+              {{ n.label }}
+              <app-icon name="arrow" class="h-5 w-5 text-leaf-600/50" />
+            </a>
+          </li>
+        }
+      </ul>
+
+      <p class="mt-8 px-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">Projects</p>
+      <ul class="mt-3 space-y-2">
+        @for (p of projects(); track p.href) {
+          <li>
+            <a [routerLink]="p.href" [attr.tabindex]="drawer() ? 0 : -1" (click)="drawer.set(false)" [attr.aria-current]="pathname() === p.href ? 'page' : null"
+              [class]="'flex items-center gap-3 rounded-2xl p-2.5 transition ' + (pathname() === p.href ? 'bg-leaf-50 ring-1 ring-leaf-100' : 'bg-white ring-1 ring-black/5')">
+              <span class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+                <app-fit-image [src]="p.image" alt="" sizes="48px" />
+              </span>
+              <span class="font-semibold text-leaf-950">{{ p.name }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- Sticky drawer footer — primary action always in thumb reach -->
+    <div class="border-t border-black/5 bg-white px-5 pb-6 pt-4">
+      <a [routerLink]="links.donate" (click)="drawer.set(false)" [attr.tabindex]="drawer() ? 0 : -1"
+        class="flex w-full items-center justify-center gap-2 rounded-full bg-violet-600 py-4 font-semibold text-white shadow-lg shadow-violet-600/30">
+        <app-icon name="heart" class="h-4 w-4 text-gold-300" /> Donate Now · 80G tax benefit
+      </a>
+      <div class="mt-4 flex items-center justify-center gap-3">
+        <a [href]="contact.phoneHref" [attr.tabindex]="drawer() ? 0 : -1" [attr.aria-label]="'Call ' + contact.phone" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-leaf-50 text-leaf-700">
+          <app-icon name="phone" class="h-5 w-5" />
+        </a>
+        <a [href]="'mailto:' + contact.email" [attr.tabindex]="drawer() ? 0 : -1" [attr.aria-label]="'Email ' + contact.email" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-violet-50 text-violet-600">
+          <app-icon name="mail" class="h-5 w-5" />
+        </a>
+        <a [href]="contact.instagram" target="_blank" rel="noopener noreferrer" [attr.tabindex]="drawer() ? 0 : -1" aria-label="Instagram" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gold-300/30 text-gold-500">
+          <app-icon name="instagram" class="h-5 w-5" />
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

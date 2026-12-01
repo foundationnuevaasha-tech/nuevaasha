@@ -1,0 +1,138 @@
+<a routerLink="/admin/newsletter/issues" class="text-sm font-semibold text-leaf-700 hover:underline">← Newsletter editions</a>
+@if (view.value(); as r) {
+  @if (!r.ok) {
+    <app-no-access what="newsletter editions" />
+  } @else if (id() !== 'new' && !issue()) {
+    <p class="mt-6 rounded-2xl border bg-white p-6 text-muted-foreground">This edition doesn’t exist.</p>
+  } @else {
+    <app-page-title [heading]="issue() ? issue()!.title : 'New edition'"
+      [lead]="issue() ? monthLabel(issue()!.month) + ' edition' : 'Start with the title, month and stories. You can add project activities, scholarship updates, achievements and photo stories after saving.'">
+      @if (issue(); as i) {
+        <span actions><app-publish-toggle list="issues" [id]="i.id" [published]="i.status === 'published'" /></span>
+      }
+    </app-page-title>
+
+    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div class="space-y-6">
+        <app-action-form action="admin/save-issue" [hidden]="issue() ? { id: issue()!.id } : {}" formClass="block space-y-6">
+          <app-panel heading="Edition">
+            <div class="grid gap-4 md:grid-cols-2">
+              <app-field name="title" label="Title" [required]="true" [maxLength]="150" [value]="issue()?.title ?? 'Stories of Hope & Impact'" />
+              <app-field name="month" label="Month" type="month" [required]="true" [value]="issue()?.month ?? thisMonth" />
+              <app-field name="slug" label="URL slug" [maxLength]="80" [value]="issue()?.slug" hint="Leave empty to create from the month and title." />
+              <app-field name="intro" label="Introduction (editor's note)" [textarea]="true" [rows]="5" [maxLength]="3000" [value]="issue()?.intro" [hint]="bodyHint" extra="md:col-span-2" />
+            </div>
+          </app-panel>
+          <app-panel heading="Cover photograph">
+            <app-media-picker name="cover" [media]="media()" [value]="issue()?.cover ?? ''" [allowNone]="true" />
+          </app-panel>
+          <app-panel heading="Beneficiary stories">
+            <p class="mb-3 text-sm text-muted-foreground">
+              Choose stories from <a routerLink="/admin/stories" class="font-medium text-leaf-700 underline">Stories</a>. A story is included in the email and archive only once it is published with consent and the author's approval recorded.
+            </p>
+            @if (stories().length === 0) {
+              <p class="text-sm text-muted-foreground">No stories yet.</p>
+            } @else {
+              <ul class="space-y-2">
+                @for (s of stories(); track s.id) {
+                  <li>
+                    <label class="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                      <input type="checkbox" name="storyIds" [value]="s.id" [checked]="!!issue()?.storyIds?.includes(s.id)" class="mt-0.5 h-4 w-4 accent-leaf-600" />
+                      <span class="min-w-0 flex-1">
+                        <span class="font-medium text-leaf-950">{{ s.title }}</span>
+                        @if (s.sample) {
+                          <span class="text-xs text-muted-foreground"> (sample)</span>
+                        }
+                        <span [class]="'block text-xs ' + (storyCleared(s) ? 'text-leaf-700' : 'text-amber-700')">
+                          {{ s.kind }} · {{ storyCleared(s) ? 'cleared for publication ✓' : storyProblems(s) }}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                }
+              </ul>
+            }
+          </app-panel>
+          <app-submit pendingLabel="Saving…">{{ issue() ? 'Save edition' : 'Create edition' }}</app-submit>
+        </app-action-form>
+
+        @if (issue(); as i) {
+          @for (sec of sectionKeys; track sec) {
+            <app-panel [heading]="sectionLabels[sec]">
+              @if (itemsIn(sec).length === 0) {
+                <p class="mb-3 text-sm text-muted-foreground">Nothing in this section yet. Empty sections are left out of the newsletter.</p>
+              }
+              <ul class="space-y-3">
+                @for (it of itemsIn(sec); track it.id; let idx = $index; let last = $last) {
+                  <li class="rounded-lg border">
+                    <details>
+                      <summary class="flex cursor-pointer items-center justify-between gap-3 p-3 text-sm font-medium text-leaf-950">
+                        <span class="min-w-0 truncate">{{ it.title }}</span>
+                        <span class="shrink-0 text-xs text-muted-foreground">Edit</span>
+                      </summary>
+                      <div class="border-t p-3"><app-issue-item-form [issueId]="i.id" [item]="it" [media]="media()" /></div>
+                    </details>
+                    <div class="flex gap-1 border-t px-3 py-2">
+                      <app-action-form action="admin/move-issue-item" [hidden]="{ issueId: i.id, itemId: it.id, dir: 'up' }">
+                        <app-submit variant="outline" size="icon-sm" [disabled]="idx === 0" [ariaLabel]="'Move ' + it.title + ' up'"><app-lucide name="arrow-up" [size]="14" /></app-submit>
+                      </app-action-form>
+                      <app-action-form action="admin/move-issue-item" [hidden]="{ issueId: i.id, itemId: it.id, dir: 'down' }">
+                        <app-submit variant="outline" size="icon-sm" [disabled]="last" [ariaLabel]="'Move ' + it.title + ' down'"><app-lucide name="arrow-down" [size]="14" /></app-submit>
+                      </app-action-form>
+                      <app-action-form action="admin/delete-issue-item" [hidden]="{ issueId: i.id, itemId: it.id }" [confirm]="'Remove “' + it.title + '” from this edition?'">
+                        <app-submit variant="destructive" size="icon-sm" [ariaLabel]="'Remove ' + it.title"><app-lucide name="trash" [size]="14" /></app-submit>
+                      </app-action-form>
+                    </div>
+                  </li>
+                }
+              </ul>
+              <details class="mt-3 rounded-lg border border-dashed">
+                <summary class="cursor-pointer p-3 text-sm font-semibold text-leaf-700">+ Add to {{ sectionLabels[sec] }}</summary>
+                <div class="border-t p-3"><app-issue-item-form [issueId]="i.id" [media]="media()" [section]="sec" /></div>
+              </details>
+            </app-panel>
+          }
+        }
+      </div>
+
+      @if (issue(); as i) {
+        <div class="space-y-6 xl:sticky xl:top-6 xl:self-start">
+          <app-panel heading="Send">
+            <div class="space-y-3 text-sm">
+              <p class="flex flex-wrap items-center gap-2">
+                Website: <app-status-badge [status]="i.status" />
+                @if (i.sentAt) {
+                  Email: <app-status-badge status="sent" /> {{ fmtDate(i.sentAt) }} to {{ i.recipients }} subscriber(s)
+                } @else {
+                  <span class="text-muted-foreground">· not emailed yet</span>
+                }
+              </p>
+              @if (blocked().length > 0) {
+                <p class="rounded-lg bg-amber-50 p-3 text-amber-900 ring-1 ring-amber-200" role="alert">
+                  Not cleared yet: {{ blockedTitles() }}. They appear in the preview and test email so the author can review them, but they are left out of the website archive, and the edition can't be sent until they are published with consent and the author's approval.
+                </p>
+              }
+              <app-action-form action="admin/send-issue-test" [hidden]="{ id: i.id }">
+                <app-submit variant="outline" size="sm" pendingLabel="Sending…">Send a test to my email</app-submit>
+              </app-action-form>
+              @if (!i.sentAt) {
+                <app-action-form action="admin/send-issue" [hidden]="{ id: i.id }" [confirm]="'Email “' + i.title + '” to ' + r.data.verified + ' verified subscriber(s)? This can only be done once.'">
+                  <app-submit size="sm" pendingLabel="Sending…" [disabled]="i.status !== 'published' || blocked().length > 0">Send to {{ r.data.verified }} subscriber(s)</app-submit>
+                  @if (i.status !== 'published') {
+                    <p class="mt-1 text-xs text-muted-foreground">Publish the edition first, so it is archived on the website.</p>
+                  }
+                </app-action-form>
+              }
+            </div>
+          </app-panel>
+          <app-panel heading="Email preview">
+            <p class="text-sm text-muted-foreground">See the edition exactly as subscribers will receive it. Save your changes first, then refresh the preview tab.</p>
+            <a [href]="'/admin/newsletter-preview/' + i.id" target="_blank" class="mt-3 inline-flex h-8 items-center rounded-lg border px-3 text-sm font-semibold text-leaf-700 hover:bg-leaf-50">Open email preview ↗</a>
+          </app-panel>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  <p class="text-muted-foreground">Loading…</p>
+}

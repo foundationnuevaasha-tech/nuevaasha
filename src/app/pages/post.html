@@ -1,0 +1,73 @@
+@if (post.isLoading()) {
+  <app-page-skeleton />
+} @else if (post.value(); as p) {
+  <article>
+    <header class="relative overflow-hidden">
+      <div class="mesh absolute inset-0" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 lg:pt-12">
+        <nav aria-label="Breadcrumb" class="text-sm text-muted">
+          <a routerLink="/" class="hover:text-leaf-700">Home</a> <span class="mx-1.5">/</span>
+          <a routerLink="/blog" class="hover:text-leaf-700">Blog</a>
+        </nav>
+        <p class="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-violet-600">{{ p.category }}</p>
+        <h1 class="text-balance mt-3 font-display text-4xl leading-[1.08] tracking-tight text-leaf-950 sm:text-5xl">{{ p.title }}</h1>
+        <p class="mt-5 text-lg leading-relaxed text-muted">{{ p.excerpt }}</p>
+        <p class="mt-5 text-sm text-muted">
+          By <span class="font-semibold text-leaf-900">{{ p.author }}</span>
+          @if (!p.undated && p.publishedAt) {
+            · {{ formatDate(p.publishedAt) }}
+          }
+        </p>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="relative aspect-[16/8] overflow-hidden rounded-[2rem] shadow-2xl shadow-leaf-900/15">
+        <app-fit-image [src]="p.image" alt="" [priority]="true" sizes="(min-width:1024px) 1024px, 100vw" />
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
+      <app-rich-text [body]="p.body" [dropCap]="true" />
+
+      @if (p.gallery.length > 0) {
+        <ul class="mt-12 grid grid-cols-2 gap-4">
+          @for (src of p.gallery; track src) {
+            <li class="relative aspect-[4/3] overflow-hidden rounded-2xl"><app-fit-image [src]="src" alt="" sizes="(min-width:768px) 380px, 50vw" /></li>
+          }
+        </ul>
+      }
+
+      <div class="mt-14 flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-violet-600 p-8 text-white sm:flex-row sm:items-center">
+        <p class="font-display text-2xl">Join Our Mission</p>
+        <a [routerLink]="links.donate" class="inline-flex items-center gap-2 rounded-full bg-gold-400 px-6 py-3.5 font-semibold text-leaf-950 transition hover:bg-gold-300">
+          <app-icon name="heart" class="h-4 w-4" /> Donate Now
+        </a>
+      </div>
+    </div>
+
+    @if ((more.value() ?? []).length > 0) {
+      <section class="bg-white py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6">
+          <div class="flex items-end justify-between">
+            <h2 class="font-display text-3xl text-leaf-950">More from the Blog</h2>
+            <a routerLink="/blog" class="hidden items-center gap-1.5 font-semibold text-violet-600 sm:inline-flex">All posts <app-icon name="arrow" class="h-4 w-4" /></a>
+          </div>
+          <div class="mt-8 grid gap-6 sm:grid-cols-2">
+            @for (m of more.value(); track m.slug) {
+              <a [routerLink]="['/blog', m.slug]" class="group flex gap-5 rounded-[1.5rem] bg-cream p-4 ring-1 ring-black/5 transition hover:ring-leaf-500">
+                <div class="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl"><app-fit-image [src]="m.image" alt="" sizes="112px" /></div>
+                <div>
+                  <h3 class="font-display text-xl leading-snug text-leaf-950">{{ m.title }}</h3>
+                  <span class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600">Read More <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                </div>
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </article>
+} @else {
+  <app-not-found-page />
+}

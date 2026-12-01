@@ -1,0 +1,92 @@
+@if (data(); as d) {
+  <app-page-hero [crumbs]="[{ label: 'Scholarships' }]" eyebrow="Scholarship Programme">
+    NAF Stars Scholarships
+    <span lead>{{ d.page.intro }}</span>
+    <div extra class="mt-8 flex flex-wrap gap-3">
+      <a [routerLink]="links.stars2026" class="inline-flex items-center gap-2 rounded-full bg-violet-600 px-6 py-3.5 font-semibold text-white transition hover:bg-violet-700">
+        Eligibility &amp; how to apply <app-icon name="arrow" class="h-4 w-4" />
+      </a>
+      <a routerLink="/contact" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-leaf-900 ring-1 ring-black/10 transition hover:ring-leaf-600">Ask a question</a>
+    </div>
+  </app-page-hero>
+
+  <!-- Amounts -->
+  <section class="pb-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="sr-only">Scholarship amounts</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        @for (p of d.programmes; track p.id; let i = $index) {
+          <article [class]="'flex flex-col rounded-[2rem] p-8 sm:p-10 ' + (i === 0 ? 'mesh-dark text-white' : 'bg-white ring-1 ring-black/5')">
+            <p [class]="'text-xs font-bold uppercase tracking-[0.2em] ' + (i === 0 ? 'text-gold-300' : 'text-violet-600')">Eligible category</p>
+            <h3 [class]="'mt-2 font-display text-3xl ' + (i === 0 ? '' : 'text-leaf-950')">{{ p.title }}</h3>
+            <p [class]="'mt-1 ' + (i === 0 ? 'text-white/70' : 'text-muted')">{{ p.audience }}</p>
+            <p [class]="'mt-8 font-display text-6xl font-semibold ' + (i === 0 ? 'text-gold-300' : 'text-violet-600')">{{ inr(p.amount) }}</p>
+            <p [class]="'mt-1 text-sm font-semibold uppercase tracking-wider ' + (i === 0 ? 'text-white/60' : 'text-muted')">{{ p.period }}</p>
+            <p [class]="'mt-6 leading-relaxed ' + (i === 0 ? 'text-white/80' : 'text-ink/75')">{{ p.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Objectives + impact -->
+  <section class="bg-white py-20 lg:py-28">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div>
+        <app-section-head eyebrow="Objectives">Programme objectives</app-section-head>
+        <ul class="mt-8 space-y-4">
+          @for (o of d.page.objectives; track o) {
+            <li class="flex items-start gap-3 text-lg leading-relaxed text-ink/85"><app-icon name="check" class="mt-1 h-5 w-5 text-leaf-600" /> {{ o }}</li>
+          }
+        </ul>
+      </div>
+      <div>
+        <app-section-head eyebrow="Impact" tone="violet" lead="Goals and outcomes reported for the NAF Stars programme.">Scholarship impact</app-section-head>
+        <ul class="mt-8 grid gap-4 sm:grid-cols-3">
+          @for (m of d.page.impact; track m) {
+            <li class="rounded-2xl bg-violet-50 p-5 font-display text-xl leading-snug text-violet-700 ring-1 ring-violet-100">{{ m }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stories -->
+  @if (beneficiaryStories().length > 0) {
+    <section class="py-20 lg:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <app-section-head eyebrow="Stories" lead="Published only with the beneficiary's recorded consent.">Scholar stories</app-section-head>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          @for (s of beneficiaryStories(); track s.id) {
+            <a [routerLink]="['/stories', s.slug]" class="group flex gap-5 rounded-[2rem] bg-white p-4 ring-1 ring-black/5 transition hover:ring-leaf-500">
+              <div class="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl"><app-fit-image [src]="s.image" alt="" sizes="128px" /></div>
+              <div class="py-2">
+                <h3 class="flex flex-wrap items-center gap-2 font-display text-2xl text-leaf-950">
+                  {{ s.title }}
+                  @if (s.sample) {
+                    <app-sample-badge />
+                  }
+                </h3>
+                <p class="mt-2 text-muted">{{ s.excerpt }}</p>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Enquiry -->
+  <section class="px-4 pb-24 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-8 rounded-[2.5rem] bg-leaf-950 p-8 text-white sm:p-12 md:flex-row md:items-center">
+      <div>
+        <h2 class="font-display text-3xl sm:text-4xl">Scholarship enquiries</h2>
+        <p class="mt-3 max-w-xl text-white/75">{{ d.page.enquiry }}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a [href]="contact.phoneHref" class="inline-flex items-center gap-2 rounded-full bg-gold-400 px-6 py-3.5 font-semibold text-leaf-950 hover:bg-gold-300"><app-icon name="phone" class="h-4 w-4" /> {{ contact.phone }}</a>
+        <a [href]="'mailto:' + contact.email" class="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3.5 font-semibold ring-1 ring-white/20 hover:bg-white/20"><app-icon name="mail" class="h-4 w-4" /> Email us</a>
+      </div>
+    </div>
+  </section>
+}

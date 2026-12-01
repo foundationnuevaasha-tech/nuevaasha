@@ -1,0 +1,446 @@
+@if (slides().length > 0) {
+  <app-hero-carousel [slides]="slides()" />
+} @else {
+  <section class="mesh-dark px-4 py-24 text-center text-white"><h1 class="font-display text-5xl">Nueva Asha Foundation</h1></section>
+}
+
+<!-- Trust bar -->
+<div class="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+  <dl class="grid grid-cols-2 overflow-hidden rounded-3xl bg-white shadow-xl shadow-leaf-950/10 ring-1 ring-black/5 md:grid-cols-4 md:divide-x md:divide-black/5">
+    @for (t of trust; track t.k) {
+      <div class="flex items-center gap-3 border-black/5 px-5 py-5 max-md:border-b max-md:odd:border-r sm:px-7">
+        <app-icon name="check" class="h-8 w-8 rounded-full bg-leaf-50 p-2 text-leaf-600" />
+        <div>
+          <dt class="font-display text-lg font-semibold text-leaf-950">{{ t.k }}</dt>
+          <dd class="text-sm text-muted">{{ t.v }}</dd>
+        </div>
+      </div>
+    }
+  </dl>
+</div>
+
+<ng-template #more let-href="href" let-label="label">
+  <a [routerLink]="href" class="group inline-flex items-center gap-2 font-semibold text-violet-600 hover:text-violet-700">
+    {{ label }} <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" />
+  </a>
+</ng-template>
+
+@for (s of sections(); track s.key) {
+  <div>
+    @switch (s.key) {
+      <!-- ───────── ABOUT ───────── -->
+      @case ('about') {
+        <section id="about" class="bg-white py-24 lg:py-32">
+          <div class="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div appReveal class="relative lg:col-span-5">
+              <div class="relative mx-auto max-w-md">
+                <div class="aspect-square rounded-[3rem] bg-gradient-to-br from-leaf-50 via-cream to-violet-50 p-10 ring-1 ring-black/5">
+                  <img src="/images/logo.png" alt="Nueva Asha Foundation logo" width="600" height="739" loading="lazy" class="mx-auto h-full w-auto object-contain" />
+                </div>
+                <div class="absolute -bottom-6 -right-2 max-w-[14rem] rounded-2xl bg-leaf-950 p-5 text-white shadow-2xl sm:-right-6">
+                  <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">Nueva Asha</p>
+                  <p class="mt-1 font-display text-2xl italic">= New Hope</p>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-7">
+              <app-section-head eyebrow="About us" tone="violet"><span class="italic text-violet-600">“Nueva Asha”</span> means New Hope</app-section-head>
+              <div appReveal [revealDelay]="100">
+                <p class="mt-6 text-lg leading-relaxed text-ink/80 sm:text-xl sm:leading-relaxed">
+                  “Nueva Asha” means New Hope—a promise we make to every girl with the potential to lead. We are a
+                  <strong class="font-semibold text-leaf-700">Section 8 not-for-profit organization</strong> based in Patna, Bihar, dedicated to empowering girls and communities through education, life skills, protection, and inclusive development.
+                </p>
+              </div>
+              <div class="mt-10 grid gap-5 sm:grid-cols-2">
+                <div appReveal [revealDelay]="150" class="h-full">
+                  <article class="relative h-full overflow-hidden rounded-3xl bg-leaf-950 p-7 text-white">
+                    <h3 class="font-display text-2xl">Our Mission</h3>
+                    <p class="mt-3 leading-relaxed text-white/75">Nueva Asha Foundation exists to empower girls especially the most marginalized, by facilitating an enabling ecosystem for education, life skills, protection, and entrepreneurship.</p>
+                  </article>
+                </div>
+                <div appReveal [revealDelay]="250" class="h-full">
+                  <article class="relative h-full overflow-hidden rounded-3xl bg-violet-50 p-7 ring-1 ring-violet-100">
+                    <h3 class="font-display text-2xl text-violet-700">Our Vision</h3>
+                    <p class="mt-3 leading-relaxed text-ink/75">A future where every girl and woman in underserved communities has the opportunity, support, and agency to complete her education, pursue dignified livelihoods, and lead transformative change in society.</p>
+                  </article>
+                </div>
+              </div>
+              <div appReveal [revealDelay]="300">
+                <div class="mt-8"><ng-container *ngTemplateOutlet="more; context: { href: '/about', label: 'More about the foundation' }" /></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── WHAT WE DO ───────── -->
+      @case ('whatWeDo') {
+        <section id="what-we-do" class="py-24 lg:py-32">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <app-section-head eyebrow="Our Work">What We Do</app-section-head>
+            <div class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-12">
+              @for (w of whatWeDo; track w.title; let i = $index) {
+                <div appReveal [revealDelay]="i * 90" [class]="i === 0 || i === 3 ? 'lg:col-span-7' : 'lg:col-span-5'">
+                  <article [class]="'group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] text-white ' + (w.image ? '' : 'mesh-dark')">
+                    @if (w.image) {
+                      <app-fit-image [src]="w.image" alt="" sizes="(min-width:1024px) 55vw, (min-width:768px) 50vw, 100vw" imgClass="transition duration-[1.2s] group-hover:scale-105" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-leaf-950 via-leaf-950/70 to-leaf-950/0"></div>
+                    } @else {
+                      <app-icon name="star" class="pointer-events-none absolute -right-10 -top-10 h-64 w-64 text-white/[0.06]" />
+                    }
+                    <span [class]="'absolute left-6 top-6 inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wider ' + w.tag">0{{ i + 1 }}</span>
+                    <div class="relative p-7 sm:p-9">
+                      <h3 class="text-balance font-display text-3xl leading-tight">{{ w.title }}</h3>
+                      <p class="mt-3 text-sm text-white/70">{{ w.intro }}</p>
+                      <ul class="mt-4 flex flex-wrap gap-2">
+                        @for (it of w.items; track it) {
+                          <li class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm ring-1 ring-white/15 backdrop-blur"><app-icon name="check" class="h-3.5 w-3.5 text-gold-300" /> {{ it }}</li>
+                        }
+                      </ul>
+                    </div>
+                  </article>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── SCHOLARSHIPS ───────── -->
+      @case ('scholarships') {
+        @if (schol(); as sc) {
+          @if (sc.programmes.length > 0) {
+            <section id="scholarships" class="bg-white py-24 lg:py-28">
+              <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+                <div class="lg:col-span-5">
+                  <app-section-head eyebrow="Scholarships" tone="violet" [lead]="sc.page.intro">NAF Stars Scholarships</app-section-head>
+                  <div appReveal [revealDelay]="100">
+                    <div class="mt-8 flex flex-wrap gap-4">
+                      <a routerLink="/scholarships" class="inline-flex items-center gap-2 rounded-full bg-violet-600 px-6 py-3.5 font-semibold text-white transition hover:bg-violet-700">Scholarship details <app-icon name="arrow" class="h-4 w-4" /></a>
+                      <a [routerLink]="links.stars2026" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-leaf-900 ring-1 ring-black/10 transition hover:ring-leaf-600">Eligibility (NAF Stars 2026)</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+                  @for (p of sc.programmes; track p.id; let i = $index) {
+                    <div appReveal [revealDelay]="i * 100" class="h-full">
+                      <article [class]="'flex h-full flex-col rounded-[2rem] p-8 ' + (i === 0 ? 'mesh-dark text-white' : 'bg-cream ring-1 ring-black/5')">
+                        <p [class]="'text-xs font-bold uppercase tracking-[0.2em] ' + (i === 0 ? 'text-gold-300' : 'text-violet-600')">{{ p.title }}</p>
+                        <p [class]="'mt-5 font-display text-5xl font-semibold ' + (i === 0 ? 'text-white' : 'text-leaf-950')">{{ inr(p.amount) }}</p>
+                        <p [class]="'mt-1 text-sm ' + (i === 0 ? 'text-white/70' : 'text-muted')">{{ p.period }}</p>
+                        <p [class]="'mt-6 flex-1 leading-relaxed ' + (i === 0 ? 'text-white/80' : 'text-ink/75')">{{ p.audience }}</p>
+                      </article>
+                    </div>
+                  }
+                </div>
+              </div>
+            </section>
+          }
+        }
+      }
+
+      <!-- ───────── FLAGSHIP ───────── -->
+      @case ('flagship') {
+        <section id="flagship-program" class="mesh-dark relative overflow-hidden py-24 text-white lg:py-32">
+          <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid items-center gap-16 lg:grid-cols-12">
+              <div class="lg:col-span-7">
+                <app-section-head [dark]="true" tone="gold" eyebrow="Flagship Program" lead="Supporting girls from SC/ST/OBC/minority backgrounds who’ve completed Class 10 but face dropout risks.">
+                  NAF Stars 2025<span class="mt-3 block text-2xl italic text-gold-300 sm:text-3xl">100 Girls. 1 Mission. New Hope</span>
+                </app-section-head>
+                <div appReveal [revealDelay]="100">
+                  <h3 class="mt-12 text-xs font-bold uppercase tracking-[0.22em] text-white/50">What We Provide</h3>
+                  <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+                    @for (p of provide; track p; let i = $index) {
+                      <li class="flex gap-4 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+                        <span class="font-display text-lg font-semibold text-gold-400">0{{ i + 1 }}</span>
+                        <span class="text-[15px] leading-relaxed text-white/90">{{ p }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+              <div appReveal [revealDelay]="150" class="lg:col-span-5">
+                <div class="relative mx-auto max-w-sm">
+                  <div class="absolute -inset-3 rotate-[-4deg] rounded-[2.25rem] bg-gold-400/80" aria-hidden="true"></div>
+                  <div class="relative rotate-2 rounded-[2rem] bg-white p-3 shadow-2xl shadow-black/50 transition duration-500 hover:rotate-0">
+                    <img src="/images/naf-stars.jpg" alt="NAF Stars 2025 Scholarship Alert flyer" width="1200" height="1500" loading="lazy" class="h-auto w-full rounded-[1.5rem]" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <h3 class="sr-only">Impact and goals</h3>
+            <div class="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
+              @for (o of outcomes; track o.label; let i = $index) {
+                <div appReveal [revealDelay]="i * 80" class="h-full">
+                  <div class="h-full bg-leaf-950/70 p-6 sm:p-8">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/50">{{ o.label }}</p>
+                    <p class="mt-3 font-display text-5xl font-semibold text-gold-300 sm:text-6xl"><app-count-up [value]="o.value" /></p>
+                    <p class="mt-2 text-sm text-white/70">{{ o.sub }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── PROJECTS ───────── -->
+      @case ('projects') {
+        <section id="projects" class="py-24 lg:py-32">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <app-section-head [center]="true" eyebrow="Projects" lead="Transforming lives through education, empowerment, and opportunity across Bihar">Explore Projects</app-section-head>
+            <div class="mt-14 grid gap-6 md:grid-cols-3">
+              @for (p of projects(); track p.id; let i = $index) {
+                <div appReveal [revealDelay]="i * 100" class="h-full">
+                  <a [routerLink]="['/projects', p.slug]" class="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-leaf-900/10">
+                    <div class="relative aspect-[4/3] overflow-hidden"><app-fit-image [src]="p.image" alt="" sizes="(min-width:768px) 33vw, 100vw" imgClass="transition duration-700 group-hover:scale-105" /></div>
+                    <div class="flex flex-1 flex-col p-7">
+                      <p class="text-xs font-bold uppercase tracking-[0.18em] text-leaf-600">{{ p.category }}</p>
+                      <h3 class="mt-2 font-display text-2xl text-leaf-950">{{ p.shortName }}</h3>
+                      <p class="mt-3 flex-1 leading-relaxed text-muted">{{ p.summary }}</p>
+                      <span class="mt-6 inline-flex items-center gap-2 font-semibold text-violet-600">Learn more <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                    </div>
+                  </a>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── BIHAR MAP ───────── -->
+      @case ('map') {
+        <section id="bihar-map" class="bg-white py-24 lg:py-28">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <app-section-head [center]="true" eyebrow="Bihar"
+              lead="Transforming lives through education, empowerment, and opportunity across Bihar. Explore all 38 districts: zoom in with + and −, drag to move, and hover over a district to see its name.">Across Bihar</app-section-head>
+            <div appReveal [revealDelay]="100">
+              <app-bihar-map mapClass="mt-12 h-[26rem] shadow-xl shadow-leaf-950/10 sm:h-[32rem] lg:h-[38rem]" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── STORIES ───────── -->
+      @case ('stories') {
+        @if (stories().length > 0) {
+          <section id="stories" class="bg-white py-24 lg:py-28">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <app-section-head eyebrow="Stories" tone="violet" lead="Experiences from the students, families and communities we work with.">Stories of Hope</app-section-head>
+                <div appReveal><ng-container *ngTemplateOutlet="more; context: { href: '/stories', label: 'All stories' }" /></div>
+              </div>
+              <div class="mt-12 grid gap-6 md:grid-cols-3">
+                @for (st of stories().slice(0, 3); track st.id; let i = $index) {
+                  <div appReveal [revealDelay]="i * 90" class="h-full">
+                    <a [routerLink]="['/stories', st.slug]" class="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-cream ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-leaf-900/10">
+                      <div class="relative aspect-[16/10] overflow-hidden">
+                        <app-fit-image [src]="st.image" alt="" sizes="(min-width:768px) 33vw, 100vw" imgClass="transition duration-700 group-hover:scale-105" />
+                        @if (st.sample) {
+                          <span class="absolute left-4 top-4"><app-sample-badge /></span>
+                        }
+                      </div>
+                      <div class="flex flex-1 flex-col p-7">
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ st.kind }}</p>
+                        <h3 class="mt-2 font-display text-2xl text-leaf-950">{{ st.title }}</h3>
+                        <p class="mt-3 flex-1 leading-relaxed text-muted">{{ st.excerpt }}</p>
+                      </div>
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ───────── LATEST UPDATES ───────── -->
+      @case ('updates') {
+        @if (posts().length > 0) {
+          <section id="updates" class="py-24 lg:py-28">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <app-section-head eyebrow="Blog" lead="Monthly updates on our projects, activities, events and scholarships.">Latest Project Updates</app-section-head>
+                <div appReveal><ng-container *ngTemplateOutlet="more; context: { href: '/blog', label: 'All updates' }" /></div>
+              </div>
+              <div class="mt-12 grid gap-6 md:grid-cols-3">
+                @for (p of posts().slice(0, 3); track p.id; let i = $index) {
+                  <div appReveal [revealDelay]="i * 90" class="h-full">
+                    <a [routerLink]="['/blog', p.slug]" class="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-leaf-900/10">
+                      <div class="relative aspect-[16/10] overflow-hidden"><app-fit-image [src]="p.image" alt="" sizes="(min-width:768px) 33vw, 100vw" imgClass="transition duration-700 group-hover:scale-105" /></div>
+                      <div class="flex flex-1 flex-col p-7">
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-leaf-600">{{ p.category }}</p>
+                        <h3 class="mt-2 font-display text-2xl leading-snug text-leaf-950">{{ p.title }}</h3>
+                        <p class="mt-3 line-clamp-3 flex-1 leading-relaxed text-muted">{{ p.excerpt }}</p>
+                      </div>
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ───────── GALLERY PREVIEW ───────── -->
+      @case ('gallery') {
+        @if (galleryImages().length > 0) {
+          <section id="gallery" class="bg-white py-24 lg:py-28">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <app-section-head eyebrow="Gallery" tone="violet">Moments from the field</app-section-head>
+                <div appReveal><ng-container *ngTemplateOutlet="more; context: { href: '/gallery', label: 'Open the gallery' }" /></div>
+              </div>
+              <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+                @for (g of galleryImages(); track g.id) {
+                  <li>
+                    <a routerLink="/gallery" class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-sand ring-1 ring-black/5">
+                      <app-fit-image [src]="g.src" [alt]="g.alt" sizes="(min-width:768px) 33vw, 50vw" imgClass="transition duration-700 group-hover:scale-105" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ───────── PARTNERS ───────── -->
+      @case ('partners') {
+        @if (partners().length > 0) {
+          <section id="partners" class="py-24 lg:py-28">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <app-section-head [center]="true" eyebrow="Partners & Supporters" lead="Organisations and supporters who make our work possible.">Working together for girls’ education</app-section-head>
+              <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @for (p of partners().slice(0, 6); track p.id) {
+                  <li class="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-black/5">
+                    <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sand font-display text-xl text-leaf-700">
+                      @if (p.logo) {
+                        <img [src]="p.logo" [alt]="p.name + ' logo'" width="56" height="56" loading="lazy" class="object-contain" />
+                      } @else {
+                        {{ p.name.charAt(0) }}
+                      }
+                    </span>
+                    <span class="min-w-0">
+                      <span class="flex items-center gap-2 font-semibold text-leaf-950">
+                        {{ p.name }}
+                        @if (p.sample) {
+                          <app-sample-badge />
+                        }
+                      </span>
+                      <span class="block text-sm text-muted">{{ p.category }}</span>
+                    </span>
+                  </li>
+                }
+              </ul>
+              <div class="mt-10 text-center"><ng-container *ngTemplateOutlet="more; context: { href: '/partners', label: 'Partners & supporters' }" /></div>
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ───────── 80G ───────── -->
+      @case ('taxBenefit') {
+        <section id="partner" class="px-4 py-12 sm:px-6 lg:px-8">
+          <div appReveal>
+            <div class="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-navy-700 via-leaf-950 to-leaf-950 text-white shadow-2xl shadow-leaf-950/25">
+              <app-icon name="star" class="pointer-events-none absolute -right-12 -top-12 h-72 w-72 text-white/10" />
+              <div class="relative p-8 sm:p-12 lg:p-16">
+                <app-eyebrow tone="gold">Partner With Us</app-eyebrow>
+                <h2 class="text-balance mt-5 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">80G Tax Benefit: <span class="italic text-gold-300">Double Your Impact</span></h2>
+                <p class="mt-6 max-w-3xl text-lg leading-relaxed text-white/85">
+                  Nueva Asha Foundation is a 12A and 80G registered not-for-profit organization under the Indian Income Tax Act. This means all eligible donations to NAF qualify for tax deductions under Section 80G—allowing you to support a powerful cause while also saving on taxes.
+                </p>
+                <a [routerLink]="links.donate" class="mt-9 inline-flex items-center gap-2 rounded-full bg-gold-400 px-7 py-4 font-semibold text-leaf-950 shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-gold-300">
+                  <app-icon name="heart" class="h-4 w-4" /> Donate Now
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── SDG ───────── -->
+      @case ('sdg') {
+        <section id="sdg" class="py-24 lg:py-32">
+          <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+            <div appReveal>
+              <img src="/images/sdg-logo.png" alt="Sustainable Development Goals" width="800" height="146" loading="lazy" class="h-12 w-auto" />
+              <p class="mt-8 text-xl leading-relaxed text-ink/85">
+                Nueva Asha Foundation is committed to advancing the Sustainable Development Goals, with <strong class="text-leaf-700">Quality Education (SDG 4)</strong> as our primary focus. We believe education is the most powerful tool to break cycles of poverty and exclusion.
+              </p>
+              <p class="mt-4 leading-relaxed text-muted">
+                Our efforts are complemented by strong initiatives in Good Health and Wellbeing (SDG 3), Gender Equality (SDG 5), and Decent Work and Economic Growth (SDG 8)—creating a holistic foundation for empowered, sustainable futures for Bihar’s most marginalised girls and communities.
+              </p>
+            </div>
+            <div class="grid grid-cols-4 gap-3 sm:gap-5">
+              @for (sd of sdgs; track sd.src; let i = $index) {
+                <div appReveal [revealDelay]="i * 90">
+                  <div [class]="'overflow-hidden rounded-2xl shadow-lg shadow-black/10 ' + (i === 0 ? 'ring-4 ring-gold-400 ring-offset-4 ring-offset-cream' : '')">
+                    <img [src]="sd.src" [alt]="sd.alt" width="400" height="400" loading="lazy" class="h-full w-full object-cover" />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── NEWSLETTER ───────── -->
+      @case ('newsletter') {
+        <section id="newsletter" class="px-4 pb-24 sm:px-6 lg:px-8">
+          <div appReveal>
+            <div class="mx-auto grid max-w-7xl items-center gap-10 rounded-[2.5rem] bg-violet-50 p-8 ring-1 ring-violet-100 sm:p-12 lg:grid-cols-2 lg:p-16">
+              <div>
+                <app-eyebrow tone="violet">Newsletter</app-eyebrow>
+                <h2 class="mt-5 font-display text-4xl leading-tight text-leaf-950 sm:text-5xl">Monthly updates from the field</h2>
+                <p class="mt-4 text-lg leading-relaxed text-muted">Project news, scholarship updates and stories, once a month. No spam; unsubscribe any time.</p>
+              </div>
+              <app-newsletter-form label="Your email address" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ───────── CONTACT ───────── -->
+      @case ('contact') {
+        <section id="contact" class="bg-white py-24 lg:py-32">
+          <div class="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="lg:col-span-5">
+              <app-section-head eyebrow="Contact" lead="We are dedicated to empowering girls through education. Reach out to learn more about our initiatives and how you can help.">Get in Touch with Us</app-section-head>
+              <div appReveal [revealDelay]="100">
+                <ul class="mt-10 space-y-3">
+                  @for (r of contactRows; track r.label) {
+                    <li>
+                      @if (r.href) {
+                        <a [href]="r.href" class="flex gap-4 rounded-2xl p-3 transition hover:bg-cream"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></a>
+                      } @else {
+                        <div class="flex gap-4 rounded-2xl p-3"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></div>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+            <div appReveal [revealDelay]="150" class="lg:col-span-7">
+              <div class="rounded-[2rem] bg-cream p-6 shadow-sm ring-1 ring-black/5 sm:p-10">
+                <h3 class="font-display text-2xl text-leaf-950">Send us a message</h3>
+                <p class="mb-6 mt-1 text-sm text-muted">Fields marked * are required.</p>
+                <app-contact-form />
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+    }
+  </div>
+}
+
+<ng-template #row let-r>
+  <span [class]="'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ' + r.c"><app-icon [name]="r.icon" class="h-5 w-5" /></span>
+  <span>
+    <span class="block text-xs font-bold uppercase tracking-[0.18em] text-muted">{{ r.label }}</span>
+    <span class="mt-0.5 block font-semibold text-leaf-950">{{ r.value }}</span>
+  </span>
+</ng-template>

@@ -1,0 +1,68 @@
+@if (loading()) {
+  <app-page-skeleton />
+} @else if (!valid()) {
+  <app-not-found-page />
+} @else {
+  <app-page-hero [crumbs]="crumbs()" eyebrow="Blog & Monthly Updates">
+    Project updates &amp; stories
+    <span lead>Monthly updates on our projects, activities, events, scholarships and community programmes.</span>
+  </app-page-hero>
+
+  <section class="pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      @if (featured(); as f) {
+        <a [routerLink]="['/blog', f.slug]" class="group grid overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition hover:shadow-2xl hover:shadow-leaf-900/10 lg:grid-cols-2">
+          <div class="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[24rem]">
+            <app-fit-image [src]="f.image" alt="" [priority]="true" sizes="(min-width:1024px) 50vw, 100vw" imgClass="transition duration-700 group-hover:scale-105" />
+          </div>
+          <div class="flex flex-col justify-center p-8 sm:p-12">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600">Latest · {{ f.category }}</span>
+            <h2 class="mt-3 font-display text-3xl leading-tight text-leaf-950 sm:text-4xl">{{ f.title }}</h2>
+            <p class="mt-4 text-lg leading-relaxed text-muted">{{ f.excerpt }}</p>
+            <span class="mt-8 inline-flex items-center gap-2 font-semibold text-violet-600">Read More <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" /></span>
+          </div>
+        </a>
+      }
+
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        @for (p of rest(); track p.id) {
+          <a [routerLink]="['/blog', p.slug]" class="group flex flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-leaf-900/10">
+            <div class="relative aspect-[16/10] overflow-hidden">
+              <app-fit-image [src]="p.image" alt="" sizes="(min-width:768px) 33vw, 100vw" imgClass="transition duration-700 group-hover:scale-105" />
+            </div>
+            <div class="flex flex-1 flex-col p-7">
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-leaf-600">
+                {{ p.category }}
+                @if (!p.undated && p.publishedAt) {
+                  <span class="font-medium normal-case tracking-normal text-muted"> · {{ formatDate(p.publishedAt) }}</span>
+                }
+              </p>
+              <h2 class="mt-2 font-display text-2xl leading-snug text-leaf-950">{{ p.title }}</h2>
+              <p class="mt-3 line-clamp-3 flex-1 leading-relaxed text-muted">{{ p.excerpt }}</p>
+              <span class="mt-6 inline-flex items-center gap-2 font-semibold text-violet-600">Read More <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" /></span>
+            </div>
+          </a>
+        }
+      </div>
+
+      @if (pages() > 1) {
+        <nav aria-label="Blog pages" class="mt-12 flex items-center justify-center gap-2">
+          @for (n of pageNumbers(); track n) {
+            <a [routerLink]="href(n)" [attr.aria-current]="n === page() ? 'page' : null"
+              [class]="'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-semibold ' + (n === page() ? 'bg-leaf-700 text-white' : 'bg-white text-leaf-900 ring-1 ring-black/10 hover:ring-leaf-600')">{{ n }}</a>
+          }
+        </nav>
+      }
+
+      <div class="mesh-dark mt-16 flex flex-col items-start justify-between gap-8 rounded-[2rem] p-8 text-white sm:p-12 md:flex-row md:items-center">
+        <div class="max-w-xl">
+          <h2 class="font-display text-3xl sm:text-4xl">Stay Connected</h2>
+          <p class="mt-3 text-white/75">Follow our journey and stay updated with our latest initiatives, success stories, and community impact.</p>
+        </div>
+        <a [href]="contact.instagram" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-gold-400 px-7 py-4 font-semibold text-leaf-950 transition hover:bg-gold-300">
+          <app-icon name="instagram" class="h-5 w-5" /> Follow Us
+        </a>
+      </div>
+    </div>
+  </section>
+}
