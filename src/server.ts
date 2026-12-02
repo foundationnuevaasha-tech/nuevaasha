@@ -26,6 +26,7 @@ const allowedHosts = [
   'localhost',
   'nuevaasha.org',
   'www.nuevaasha.org',
+  'nuevaasha.vercel.app',
   ...[process.env['VERCEL_URL'], process.env['VERCEL_BRANCH_URL'], process.env['VERCEL_PROJECT_PRODUCTION_URL']].filter((h): h is string => !!h),
   ...(process.env['ALLOWED_HOSTS'] ?? '').split(',').map((h) => h.trim()).filter(Boolean),
 ];
