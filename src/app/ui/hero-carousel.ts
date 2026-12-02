@@ -34,10 +34,8 @@ export type SlideView = Pick<Slide, 'id' | 'image' | 'alt' | 'heading' | 'descri
               <div class="rounded-[2rem] bg-gold-300/40 p-2.5 shadow-xl shadow-leaf-950/10 ring-1 ring-gold-300/60 sm:p-3">
                 <div class="relative aspect-[16/10] overflow-hidden rounded-[1.4rem] bg-sand">
                   <!-- Every slide is above the fold, so none loads lazily; only the first gets high priority. -->
-                  <!-- Soft colour grade: slight blur, warm tone, gentle contrast. scale hides the blurred edge. -->
-                  <app-fit-image [src]="s.image" [alt]="s.alt" [priority]="i === 0" [lazy]="false" sizes="(min-width:1280px) 700px, (min-width:1024px) 56vw, 100vw"
-                    imgClass="scale-[1.03] blur-[1.25px] saturate-[1.25] contrast-[1.08] brightness-[1.05] sepia-[0.2]" />
-                  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-t from-violet-900/30 via-transparent to-gold-300/25 mix-blend-soft-light"></div>
+                  <!-- Colour grade + overlay come from app-fit-image (shared by every photo on the site). -->
+                  <app-fit-image [src]="s.image" [alt]="s.alt" [priority]="i === 0" [lazy]="false" sizes="(min-width:1280px) 700px, (min-width:1024px) 56vw, 100vw" />
                 </div>
               </div>
             </div>

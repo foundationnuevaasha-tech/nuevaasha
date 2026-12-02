@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, input, signal, viewChild } from '@angular/core';
-import { FitImage } from './fit-image';
+import { FitImage, isGraphic, PHOTO_FILTER } from './fit-image';
 import { Icon } from './icon';
 
 export type GalleryItem = { id: string; src: string; alt: string; caption: string; album?: string };
@@ -38,7 +38,7 @@ export type GalleryItem = { id: string; src: string; alt: string; caption: strin
       @if (item(); as it) {
         <figure class="relative flex w-[min(92vw,72rem)] flex-col items-center">
           <div class="relative h-[min(75vh,48rem)] w-full">
-            <img [src]="it.src" [alt]="it.alt" class="absolute inset-0 h-full w-full object-contain" />
+            <img [src]="it.src" [alt]="it.alt" [class]="'absolute inset-0 h-full w-full object-contain ' + (isGraphic(it.src) ? '' : filter)" />
           </div>
           <figcaption class="mt-4 max-w-2xl px-4 text-center text-white">
             <span class="font-medium">{{ it.caption }}</span>
@@ -63,6 +63,8 @@ export type GalleryItem = { id: string; src: string; alt: string; caption: strin
   `,
 })
 export class GalleryGrid {
+  protected readonly isGraphic = isGraphic;
+  protected readonly filter = PHOTO_FILTER;
   readonly items = input.required<GalleryItem[]>();
   readonly pageSize = input(9);
 
