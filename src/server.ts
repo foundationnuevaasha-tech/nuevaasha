@@ -21,7 +21,14 @@ const isDev = process.env['NODE_ENV'] !== 'production';
 
 const app = express();
 // Hostnames allowed to be server-rendered (Angular's SSRF guard). Extra hosts: ALLOWED_HOSTS=a.com,b.com
-const allowedHosts = ['localhost', 'nuevaasha.org', 'www.nuevaasha.org', ...(process.env['ALLOWED_HOSTS'] ?? '').split(',').map((h) => h.trim()).filter(Boolean)];
+// On Vercel, its own deployment/preview domains (set automatically by Vercel) are allowed too.
+const allowedHosts = [
+  'localhost',
+  'nuevaasha.org',
+  'www.nuevaasha.org',
+  ...[process.env['VERCEL_URL'], process.env['VERCEL_BRANCH_URL'], process.env['VERCEL_PROJECT_PRODUCTION_URL']].filter((h): h is string => !!h),
+  ...(process.env['ALLOWED_HOSTS'] ?? '').split(',').map((h) => h.trim()).filter(Boolean),
+];
 const angularApp = new AngularNodeAppEngine({ allowedHosts });
 
 app.disable('x-powered-by');
