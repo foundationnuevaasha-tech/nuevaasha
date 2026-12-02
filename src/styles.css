@@ -44,6 +44,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  /* No sideways scroll on phones: anything wider than the screen would push the fixed contact buttons off-screen. */
+  overflow-x: clip;
 }
 
 body {

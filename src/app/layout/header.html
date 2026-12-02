@@ -104,7 +104,8 @@
 </header>
 
 <!-- ───── Mobile drawer ───── -->
-<div [class]="'fixed inset-0 z-60 lg:hidden ' + (drawer() ? '' : 'pointer-events-none')" [attr.aria-hidden]="!drawer()">
+<!-- overflow-hidden: the closed panel waits off-screen to the right; without clipping it widens the page on phones. -->
+<div [class]="'fixed inset-0 z-60 overflow-hidden lg:hidden ' + (drawer() ? '' : 'pointer-events-none')" [attr.aria-hidden]="!drawer()">
   <div (click)="closeDrawer()" [class]="'absolute inset-0 bg-leaf-950/50 backdrop-blur-sm transition-opacity duration-300 ' + (drawer() ? 'opacity-100' : 'opacity-0')"></div>
   <div #drawerPanel id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site menu"
     [class]="'absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-cream shadow-2xl transition-transform duration-300 ease-out ' + (drawer() ? 'translate-x-0' : 'translate-x-full')">
