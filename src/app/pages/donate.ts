@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FIELD } from '../../shared/field-photos';
 import { Seo } from '../core/seo';
 import { bank, contact } from '../core/site';
+import { CdnPipe } from '../ui/cdn.pipe';
 import { FitImage } from '../ui/fit-image';
 import { CopyButton, DonorForm } from '../ui/forms';
 import { Icon } from '../ui/icon';
@@ -10,7 +11,7 @@ import { PageHero } from '../ui/page-hero';
 
 @Component({
   selector: 'app-donate-page',
-  imports: [PageHero, FitImage, CopyButton, DonorForm, Icon, RouterLink],
+  imports: [PageHero, FitImage, CdnPipe, CopyButton, DonorForm, Icon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './donate.html',
 })

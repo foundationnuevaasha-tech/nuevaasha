@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { cdn, cdnSrcset } from '../../shared/cdn';
 
 /**
  * Graphics with text on them (flyers, banners, posters). These are always shown WHOLE so no
@@ -30,10 +31,10 @@ export const PHOTO_OVERLAY = 'pointer-events-none absolute inset-0 bg-gradient-t
   host: { class: 'contents' },
   template: `
     @if (mode() === 'contain') {
-      <img [src]="src()" alt="" aria-hidden="true" [attr.loading]="loading()" [attr.fetchpriority]="priority() ? 'high' : null" decoding="async"
+      <img [src]="backdrop()" alt="" aria-hidden="true" [attr.loading]="loading()" decoding="async"
         class="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl saturate-125" />
     }
-    <img [src]="src()" [alt]="alt()" [attr.sizes]="sizes()" [attr.loading]="loading()" [attr.fetchpriority]="priority() ? 'high' : null" decoding="async"
+    <img [src]="url()" [attr.srcset]="srcset()" [alt]="alt()" [attr.sizes]="sizes()" [attr.loading]="loading()" [attr.fetchpriority]="priority() ? 'high' : null" decoding="async"
       [class]="'absolute inset-0 h-full w-full ' + (mode() === 'contain' ? 'object-contain ' : 'object-cover ' + grade) + ' ' + imgClass()" />
     @if (mode() === 'cover') {
       <div aria-hidden="true" [class]="overlay"></div>
@@ -51,6 +52,11 @@ export class FitImage {
 
   protected readonly grade = PHOTO_GRADE;
   protected readonly overlay = PHOTO_OVERLAY;
+  /** Via Cloudinary when available: right size per screen, WebP/AVIF, compressed. */
+  protected readonly url = computed(() => cdn(this.src(), 1600));
+  protected readonly srcset = computed(() => cdnSrcset(this.src()));
+  /** The blurred fill behind a poster only needs a tiny copy. */
+  protected readonly backdrop = computed(() => cdn(this.src(), 64));
   protected readonly mode = computed(() => this.fit() ?? (isGraphic(this.src()) ? 'contain' : 'cover'));
   protected readonly loading = computed(() => (this.priority() || !this.lazy() ? 'eager' : 'lazy'));
 }

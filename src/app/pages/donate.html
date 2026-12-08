@@ -67,7 +67,7 @@
       <div class="mesh-dark flex flex-col items-center rounded-[2rem] p-7 text-white sm:p-10 lg:col-span-5">
         <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-300">Scan &amp; Pay</p>
         <div class="mt-5 w-full max-w-[17rem] rounded-3xl bg-white p-3 shadow-2xl shadow-black/40">
-          <img src="/images/donate-qr.jpg" [alt]="'UPI QR code for ' + bank.upi" width="540" height="827" loading="lazy" class="h-auto w-full rounded-2xl" />
+          <img [src]="'/images/donate-qr.jpg' | cdn: 540" [alt]="'UPI QR code for ' + bank.upi" width="540" height="827" loading="lazy" class="h-auto w-full rounded-2xl" />
         </div>
         <p class="mt-5 font-semibold">{{ bank.upi }}</p>
       </div>

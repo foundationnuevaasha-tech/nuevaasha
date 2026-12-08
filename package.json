@@ -9,7 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:nuevaasha-angular": "node dist/nuevaasha-angular/server/server.mjs",
-    "db:import": "node scripts/db-import.mjs"
+    "db:import": "node scripts/db-import.mjs",
+    "cdn:upload": "node scripts/cdn-upload.mjs"
   },
   "private": true,
   "packageManager": "npm@11.1.0",

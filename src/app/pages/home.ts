@@ -8,6 +8,7 @@ import { Api } from '../core/api';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, Seo } from '../core/seo';
 import { contact, links } from '../core/site';
 import { BiharMap } from '../ui/bihar-map';
+import { CdnPipe } from '../ui/cdn.pipe';
 import { CountUp } from '../ui/count-up';
 import { FitImage } from '../ui/fit-image';
 import { ContactForm, NewsletterForm } from '../ui/forms';
@@ -48,7 +49,7 @@ const SDGS = [
 
 @Component({
   selector: 'app-home-page',
-  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, FitImage, Icon, Reveal, SectionHead, Eyebrow, SampleBadge, CountUp, BiharMap, NewsletterForm, ContactForm],
+  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, FitImage, CdnPipe, Icon, Reveal, SectionHead, Eyebrow, SampleBadge, CountUp, BiharMap, NewsletterForm, ContactForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
 })
