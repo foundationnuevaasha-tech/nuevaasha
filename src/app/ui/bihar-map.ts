@@ -4,7 +4,8 @@ import type { FeatureCollection, Geometry } from 'geojson';
 type Props = { name: string; code: string; label: [number, number] };
 type Districts = FeatureCollection<Geometry, Props>;
 
-const COLORS = { water: '#a7abe0', land: '#3f3ca6', landHover: '#5b58c7', border: '#ffffff', pin: '#7fcdbb', pinDark: '#5fb3a1' };
+// Logo palette: purple land on a soft purple sea, gold star-coloured pins (see styles.css @theme).
+const COLORS = { water: '#a99bd3', land: '#6450a0', landHover: '#7462b0', border: '#ffffff', pin: '#ffc850', pinDark: '#e8ab2e' };
 
 /**
  * Interactive map of Bihar's 38 districts (Census 2011 boundaries, DataMeet, MIT licence), ported from BiharMap.
@@ -19,7 +20,7 @@ const COLORS = { water: '#a7abe0', land: '#3f3ca6', landHover: '#5b58c7', border
     <div [class]="'relative isolate overflow-hidden rounded-[1.75rem] ring-1 ring-black/5 ' + mapClass()">
       <div #el class="bihar-map h-full w-full" [style.background]="water"></div>
       @if (status() !== 'ready') {
-        <div class="absolute inset-0 flex items-center justify-center bg-[#a7abe0] text-sm font-medium text-white">
+        <div class="absolute inset-0 flex items-center justify-center bg-[#a99bd3] text-sm font-medium text-white">
           {{ status() === 'failed' ? "The map couldn't be loaded." : 'Loading map of Bihar…' }}
         </div>
       }
@@ -62,7 +63,7 @@ export class BiharMap {
           },
         }).addTo(map);
 
-        // Teal map pin (SVG) — no external marker images.
+        // Gold map pin (SVG) — no external marker images.
         const pin = L.divIcon({
           className: '',
           html: `<svg width="26" height="36" viewBox="0 0 26 36" aria-hidden="true" style="filter:drop-shadow(0 2px 2px rgb(0 0 0 / .25))">

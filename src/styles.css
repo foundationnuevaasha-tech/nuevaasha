@@ -8,33 +8,35 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Nueva Asha brand system â€” derived from the logo, tuned for a calm, professional read:
-   deep forest green leads; indigo-plum and amber are restrained accents; neutral warm-white canvas. */
+/* Nueva Asha brand system — taken from the logo's own four colours, used across the whole site:
+   green (the figure and circle, #3c783c) leads; purple (the wordmark, #6450a0) and gold (the star, #ffc850)
+   are accents; navy (the small stars, #143c64) for depth. Neutral warm-white canvas. The *-600/-400/-700
+   steps marked "logo" are the exact logo colours; the other steps are tints and shades of them. */
 @theme {
   --color-cream: #f9f8f5;
   --color-sand: #f0ede6;
-  --color-ink: #16201c;
-  --color-muted: #56625c;
+  --color-ink: #152417;
+  --color-muted: #566258;
 
-  --color-leaf-50: #edf5f0;
-  --color-leaf-100: #d6e7dc;
-  --color-leaf-500: #3a8559;
-  --color-leaf-600: #2b6f47;
-  --color-leaf-700: #1f5a38;
-  --color-leaf-900: #113528;
-  --color-leaf-950: #0a221a;
+  --color-leaf-50: #eef5ec;
+  --color-leaf-100: #d8e8d3;
+  --color-leaf-500: #4c8a3e;
+  --color-leaf-600: #3c783c; /* logo */
+  --color-leaf-700: #2f6230;
+  --color-leaf-900: #1a3b1c;
+  --color-leaf-950: #0f2511;
 
-  --color-violet-50: #f1eff7;
-  --color-violet-100: #e1dcee;
-  --color-violet-500: #5b4c92;
-  --color-violet-600: #4a3c7e;
-  --color-violet-700: #392e63;
+  --color-violet-50: #f3f0f9;
+  --color-violet-100: #e4ddf2;
+  --color-violet-500: #7462b0;
+  --color-violet-600: #6450a0; /* logo */
+  --color-violet-700: #4f3f82;
 
-  --color-gold-300: #efcd8a;
-  --color-gold-400: #e3b256;
-  --color-gold-500: #cf9632;
+  --color-gold-300: #ffdc8e;
+  --color-gold-400: #ffc850; /* logo */
+  --color-gold-500: #e8ab2e;
 
-  --color-navy-700: #1c3557;
+  --color-navy-700: #143c64; /* logo */
 
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
@@ -70,15 +72,15 @@ img {
 
 .mesh {
   background:
-    radial-gradient(60% 50% at 85% 10%, rgb(91 76 146 / 0.08), transparent 70%),
-    radial-gradient(50% 45% at 10% 90%, rgb(58 133 89 / 0.10), transparent 70%),
-    radial-gradient(35% 30% at 55% 45%, rgb(227 178 86 / 0.06), transparent 70%);
+    radial-gradient(60% 50% at 85% 10%, rgb(100 80 160 / 0.08), transparent 70%),
+    radial-gradient(50% 45% at 10% 90%, rgb(60 120 60 / 0.10), transparent 70%),
+    radial-gradient(35% 30% at 55% 45%, rgb(255 200 80 / 0.07), transparent 70%);
 }
 
 .mesh-dark {
   background:
-    radial-gradient(55% 60% at 100% 0%, rgb(28 53 87 / 0.55), transparent 70%),
-    radial-gradient(50% 50% at 0% 100%, rgb(58 133 89 / 0.22), transparent 70%),
+    radial-gradient(55% 60% at 100% 0%, rgb(20 60 100 / 0.55), transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, rgb(60 120 60 / 0.24), transparent 70%),
     var(--color-leaf-950);
 }
 
@@ -96,7 +98,7 @@ img {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  text-shadow: 0 1px 2px rgb(20 18 70 / 0.8);
+  text-shadow: 0 1px 2px rgb(20 60 100 / 0.85);
   white-space: nowrap;
 }
 .bihar-map .leaflet-tooltip.bihar-label::before { display: none; }
@@ -176,23 +178,24 @@ img {
 
 :root {
   --background: #ffffff;
-  --foreground: #16201c;
+  /* Admin (shadcn-style) tokens, mapped onto the logo palette above. */
+  --foreground: var(--color-ink);
   --card: #ffffff;
-  --card-foreground: #16201c;
+  --card-foreground: var(--color-ink);
   --popover: #ffffff;
-  --popover-foreground: #16201c;
-  --primary: #1f5a38;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-leaf-700);
   --primary-foreground: #ffffff;
-  --secondary: #edf5f0;
-  --secondary-foreground: #113528;
-  --muted: #f0ede6;
-  --muted-foreground: #56625c;
-  --accent: #f1eff7;
-  --accent-foreground: #392e63;
-  --destructive: #b42318;
+  --secondary: var(--color-leaf-50);
+  --secondary-foreground: var(--color-leaf-900);
+  --muted: var(--color-sand);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-violet-50);
+  --accent-foreground: var(--color-violet-700);
+  --destructive: #b42318; /* errors stay red so they are always recognisable */
   --border: rgb(0 0 0 / 0.1);
   --input: rgb(0 0 0 / 0.14);
-  --ring: #3a8559;
+  --ring: var(--color-leaf-500);
   --radius: 0.75rem;
 }
 

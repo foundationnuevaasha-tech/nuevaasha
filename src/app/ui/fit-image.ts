@@ -8,11 +8,11 @@ const GRAPHICS = ['/images/naf-stars.jpg', '/images/stars-2026.jpg', '/images/vi
 export const isGraphic = (src: string) => GRAPHICS.includes(src) || /flyer|poster|banner/i.test(src);
 
 /**
- * House photo look (same as the homepage slideshow): soft blur, warm tone, richer colour, gentle contrast.
- * The slight scale hides the blurred edge. Applied to photos only, never to posters/flyers (their text must stay sharp).
+ * House photo look (same as the homepage slideshow): warm tone, richer colour, gentle contrast — no blur.
+ * Applied to photos only, never to posters/flyers.
  */
-export const PHOTO_FILTER = 'blur-[1.25px] saturate-[1.25] contrast-[1.08] brightness-[1.05] sepia-[0.2]';
-export const PHOTO_GRADE = 'scale-[1.03] ' + PHOTO_FILTER;
+export const PHOTO_FILTER = 'saturate-[1.25] contrast-[1.08] brightness-[1.05] sepia-[0.2]';
+export const PHOTO_GRADE = PHOTO_FILTER;
 /** Soft violet-to-gold light laid over graded photos. */
 export const PHOTO_OVERLAY = 'pointer-events-none absolute inset-0 bg-gradient-to-t from-violet-900/30 via-transparent to-gold-300/25 mix-blend-soft-light';
 

@@ -176,7 +176,16 @@ export function apiRouter() {
   // Never leak stack traces or internal messages.
   r.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     console.error('[api] request failed', err);
-    res.status(500).json({ ok: false, message: 'Something went wrong. Please try again.' });
+    // Development only: include the real error so it shows in the browser's Network tab.
+    const dbHost = (() => {
+      try {
+        return new URL(process.env['DATABASE_URL'] ?? '').host;
+      } catch {
+        return '(DATABASE_URL not set or invalid)';
+      }
+    })();
+    const detail = process.env['NODE_ENV'] !== 'production' && err instanceof Error ? { error: `${err.name}: ${err.message}`, dbHost } : {};
+    res.status(500).json({ ok: false, message: 'Something went wrong. Please try again.', ...detail });
   });
   return r;
 }

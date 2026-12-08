@@ -1,45 +1,65 @@
-import { Pool } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
 /**
  * Durable JSON-document storage in Postgres (Neon), used when DATABASE_URL is set.
  * Needed on serverless hosts such as Vercel, where the local disk is read-only and wiped.
  * One row per document ("cms", "auth") in the `app_documents` table (see db/app-documents.sql).
  * Without DATABASE_URL the stores fall back to JSON files in DATA_DIR (local development).
+ *
+ * Uses Neon's HTTP query mode (plain HTTPS, no WebSocket), which works from any network and
+ * suits serverless functions. Writes use optimistic concurrency: a save only lands if the row
+ * hasn't changed since it was read; otherwise it re-reads and retries.
  */
+
 // Read lazily: server.ts loads .env.local after this module has been imported.
 export const useDb = () => !!process.env["DATABASE_URL"];
 
-let pool: Pool | null = null;
-const getPool = () => (pool ??= new Pool({ connectionString: process.env["DATABASE_URL"] }));
+let sqlFn: NeonQueryFunction<false, false> | null = null;
+let sqlUrl = "";
+function sql(): NeonQueryFunction<false, false> {
+  const url = process.env["DATABASE_URL"] ?? "";
+  if (!sqlFn || sqlUrl !== url) {
+    sqlFn = neon(url);
+    sqlUrl = url;
+  }
+  return sqlFn;
+}
+
+type Row = { data: unknown; version: string };
+
+async function readRow(key: string): Promise<Row | null> {
+  // updated_at as text so the version comparison below is exact (no Date rounding).
+  const rows = (await sql().query("select data, updated_at::text as version from app_documents where key = $1", [key])) as Row[];
+  return rows[0] ?? null;
+}
 
 /** The stored document, or null if it has never been saved. */
 export async function loadDoc(key: string): Promise<unknown | null> {
-  const { rows } = await getPool().query("select data from app_documents where key = $1", [key]);
-  return rows[0]?.data ?? null;
+  return (await readRow(key))?.data ?? null;
 }
 
+const MAX_ATTEMPTS = 5;
+
 /**
- * Read-modify-write in one transaction. The advisory lock serialises writers across every
- * serverless instance, so two concurrent saves can't overwrite each other.
+ * Read-modify-write. If another server instance saved the same document in between, the
+ * update matches no row and the whole read-modify-write is retried on the fresh copy.
  */
 export async function updateDoc<D, R>(key: string, fn: (raw: unknown | null) => Promise<[D, R]> | [D, R]): Promise<R> {
-  const client = await getPool().connect();
-  try {
-    await client.query("begin");
-    await client.query("select pg_advisory_xact_lock(hashtext($1))", [key]);
-    const { rows } = await client.query("select data from app_documents where key = $1", [key]);
-    const [doc, result] = await fn(rows[0]?.data ?? null);
-    await client.query(
-      `insert into app_documents (key, data, updated_at) values ($1, $2::jsonb, now())
-       on conflict (key) do update set data = excluded.data, updated_at = now()`,
-      [key, JSON.stringify(doc)],
-    );
-    await client.query("commit");
-    return result;
-  } catch (err) {
-    await client.query("rollback").catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
+  for (let attempt = 1; ; attempt++) {
+    const row = await readRow(key);
+    // fn mutates the object it is given, so hand it a copy in case this attempt has to be retried.
+    const [doc, result] = await fn(row ? structuredClone(row.data) : null);
+    const json = JSON.stringify(doc);
+    const saved = row
+      ? await sql().query(
+          "update app_documents set data = $2::jsonb, updated_at = now() where key = $1 and updated_at::text = $3 returning key",
+          [key, json, row.version],
+        )
+      : await sql().query(
+          "insert into app_documents (key, data, updated_at) values ($1, $2::jsonb, now()) on conflict (key) do nothing returning key",
+          [key, json],
+        );
+    if ((saved as unknown[]).length) return result;
+    if (attempt >= MAX_ATTEMPTS) throw new Error(`Could not save "${key}": it kept changing during the save. Please try again.`);
   }
 }

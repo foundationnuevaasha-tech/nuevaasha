@@ -43,7 +43,7 @@
                         @if (s.sample) {
                           <span class="text-xs text-muted-foreground"> (sample)</span>
                         }
-                        <span [class]="'block text-xs ' + (storyCleared(s) ? 'text-leaf-700' : 'text-amber-700')">
+                        <span [class]="'block text-xs ' + (storyCleared(s) ? 'text-leaf-700' : 'text-violet-700')">
                           {{ s.kind }} · {{ storyCleared(s) ? 'cleared for publication ✓' : storyProblems(s) }}
                         </span>
                       </span>
@@ -108,7 +108,7 @@
                 }
               </p>
               @if (blocked().length > 0) {
-                <p class="rounded-lg bg-amber-50 p-3 text-amber-900 ring-1 ring-amber-200" role="alert">
+                <p class="rounded-lg bg-gold-300/25 p-3 text-ink ring-1 ring-gold-400/60" role="alert">
                   Not cleared yet: {{ blockedTitles() }}. They appear in the preview and test email so the author can review them, but they are left out of the website archive, and the edition can't be sent until they are published with consent and the author's approval.
                 </p>
               }

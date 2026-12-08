@@ -10,15 +10,15 @@ import { Icon, type IconName } from '../ui/icon';
  *   so the page content is never covered.
  */
 const ITEMS: { label: string; detail: string; href: string; icon: IconName; color: string; external?: boolean }[] = [
-  { label: 'WhatsApp', detail: contact.phone, href: bank.whatsapp, icon: 'whatsapp', color: 'bg-[#25D366] text-white', external: true },
-  { label: 'Call us', detail: contact.phone, href: contact.phoneHref, icon: 'phone', color: 'bg-leaf-700 text-white' },
+  { label: 'WhatsApp', detail: contact.phone, href: bank.whatsapp, icon: 'whatsapp', color: 'bg-leaf-600 text-white', external: true },
+  { label: 'Call us', detail: contact.phone, href: contact.phoneHref, icon: 'phone', color: 'bg-navy-700 text-white' },
   { label: 'Email', detail: contact.email, href: `mailto:${contact.email}`, icon: 'mail', color: 'bg-violet-600 text-white' },
   {
     label: 'Instagram',
     detail: '@nuevaashafoundation',
     href: contact.instagram,
     icon: 'instagram',
-    color: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white',
+    color: 'bg-gradient-to-br from-gold-400 via-violet-500 to-violet-700 text-white',
     external: true,
   },
 ];

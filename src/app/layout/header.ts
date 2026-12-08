@@ -115,7 +115,7 @@ export class Header {
   /** Text links — no containers. Underline grows from the left on hover; solid when active. */
   protected item(on: boolean) {
     return `group/nav relative inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-[15px] xl:px-3 font-medium tracking-[-0.005em] transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-500 ${
-      on ? 'text-leaf-950' : 'text-ink/65 hover:text-leaf-950'
+      on ? 'text-violet-700' : 'text-violet-600/75 hover:text-violet-700'
     }`;
   }
   protected dot(on: boolean) {

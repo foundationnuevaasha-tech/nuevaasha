@@ -39,13 +39,6 @@ const OUTCOMES = [
   { value: '80%', label: 'Progression', sub: 'Higher education or job placement' },
 ];
 
-const TRUST = [
-  { k: 'Section 8', v: 'Not-for-profit' },
-  { k: '12A & 80G', v: 'Registered' },
-  { k: 'Patna', v: 'Bihar, India' },
-  { k: 'SDG 4', v: 'Quality Education' },
-];
-
 const SDGS = [
   { src: '/images/sdg-04.jpg', alt: 'SDG 4: Quality Education' },
   { src: '/images/sdg-03.jpg', alt: 'SDG 3: Good Health and Well-being' },
@@ -67,7 +60,6 @@ export class HomePage {
   protected readonly whatWeDo = WHAT_WE_DO;
   protected readonly provide = PROVIDE;
   protected readonly outcomes = OUTCOMES;
-  protected readonly trust = TRUST;
   protected readonly sdgs = SDGS;
   protected readonly contactRows: { icon: IconName; label: string; value: string; href?: string; c: string }[] = [
     { icon: 'phone', label: 'Contact', value: contact.phone, href: contact.phoneHref, c: 'bg-leaf-50 text-leaf-700' },
@@ -84,7 +76,6 @@ export class HomePage {
   protected readonly posts = toSignal(this.api.posts(), { initialValue: [] });
   private readonly gallery = toSignal(this.api.gallery(), { initialValue: [] });
   protected readonly galleryImages = computed(() => this.gallery().flatMap((a) => a.images).slice(0, 6));
-  protected readonly partners = toSignal(this.api.partners(), { initialValue: [] });
 
   constructor() {
     inject(Seo).set({ title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION });

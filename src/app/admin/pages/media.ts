@@ -342,7 +342,7 @@ export class CloudinaryUpload {
                     <span [class]="'rounded-full px-2 py-0.5 font-semibold ' + (m.source === 'upload' ? 'bg-leaf-50 text-leaf-700' : 'bg-sand text-ink/70')">{{ m.source === 'upload' ? 'Cloudinary' : 'From current website' }}</span>
                   </p>
                   @if (m.note) {
-                    <p class="text-xs text-amber-800">⚑ {{ m.note }}</p>
+                    <p class="text-xs text-violet-700">⚑ {{ m.note }}</p>
                   }
                 </div>
               </li>

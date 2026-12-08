@@ -12,8 +12,8 @@
       <img src="/images/logo.png" alt="" width="600" height="739" loading="eager" [class]="'w-auto transition-all duration-300 ' + (scrolled() ? 'h-10' : 'h-12')" />
       <span aria-hidden="true" class="hidden h-8 w-px bg-black/10 sm:block"></span>
       <span class="leading-none">
-        <span class="block font-display text-[1.2rem] font-semibold tracking-tight text-leaf-950">Nueva Asha</span>
-        <span class="mt-1 block text-[9.5px] font-semibold uppercase tracking-[0.32em] text-ink/50">Foundation</span>
+        <span class="block font-display text-[1.2rem] font-semibold tracking-tight text-violet-600">Nueva Asha</span>
+        <span class="mt-1 block text-[9.5px] font-semibold uppercase tracking-[0.32em] text-violet-600/80">Foundation</span>
       </span>
     </a>
 
@@ -37,7 +37,7 @@
                   <a routerLink="/projects/naf-stars" (click)="megaOpen.set(false)" class="mesh-dark group relative col-span-2 flex flex-col justify-end overflow-hidden rounded-2xl p-5 text-white">
                     <app-icon name="star" class="twinkle absolute right-4 top-4 h-8 w-8 text-gold-400" />
                     <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Flagship Program</span>
-                    <span class="mt-2 font-display text-2xl leading-tight">NAF Stars 2025</span>
+                    <span class="mt-2 font-display text-2xl leading-tight">NAF Stars 2026</span>
                     <span class="mt-1 text-sm text-white/70">100 Girls. 1 Mission. New Hope</span>
                     <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300">
                       View program <app-icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" />
@@ -112,7 +112,7 @@
     <div class="flex h-20 items-center justify-between border-b border-black/5 px-5">
       <a routerLink="/" (click)="drawer.set(false)" class="flex items-center gap-2.5" [attr.tabindex]="drawer() ? 0 : -1">
         <img src="/images/logo.png" alt="" width="600" height="739" class="h-11 w-auto" />
-        <span class="font-display text-lg font-semibold text-leaf-950">Nueva Asha</span>
+        <span class="font-display text-lg font-semibold text-violet-600">Nueva Asha</span>
       </a>
       <button type="button" (click)="closeDrawer()" [attr.tabindex]="drawer() ? 0 : -1" aria-label="Close menu"
         class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl leading-none ring-1 ring-black/10">×</button>
@@ -123,7 +123,7 @@
         @for (n of nav; track n.label) {
           <li>
             <a [routerLink]="n.href" [attr.tabindex]="drawer() ? 0 : -1" (click)="drawer.set(false)"
-              [class]="'flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl transition ' + (isOn(n) ? 'bg-white text-leaf-900 ring-1 ring-black/5' : 'text-leaf-950 hover:bg-white')">
+              [class]="'flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl transition ' + (isOn(n) ? 'bg-white text-violet-700 ring-1 ring-black/5' : 'text-violet-600 hover:bg-white')">
               {{ n.label }}
               <app-icon name="arrow" class="h-5 w-5 text-leaf-600/50" />
             </a>
