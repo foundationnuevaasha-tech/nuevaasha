@@ -25,8 +25,8 @@ import { SectionHead } from '../ui/section';
             Nueva Asha Foundation exists to empower girls especially the most marginalized, by facilitating an enabling ecosystem for education, life skills, protection, and entrepreneurship.
           </p>
         </article>
-        <article class="rounded-[2rem] bg-violet-50 p-8 ring-1 ring-violet-100 sm:p-10">
-          <h2 class="font-display text-3xl text-violet-700">Our Vision</h2>
+        <article class="rounded-[2rem] bg-gold-300/35 p-8 ring-1 ring-gold-400/60 sm:p-10">
+          <h2 class="font-display text-3xl text-gold-700">Our Vision</h2>
           <p class="mt-4 text-lg leading-relaxed text-ink/80">
             A future where every girl and woman in underserved communities has the opportunity, support, and agency to complete her education, pursue dignified livelihoods, and lead transformative change in society.
           </p>
