@@ -129,6 +129,7 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   await sendEmail({
     to: NOTIFY_TO(),
     kind: "contact-notification",
+    replyTo: m.email,
     subject: `Website enquiry: ${m.subject}`,
     text: `From: ${m.name} <${m.email}>${m.phone ? `\nPhone: ${m.phone}` : ""}\n\n${m.message}`,
   });
