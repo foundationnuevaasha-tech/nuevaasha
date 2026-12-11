@@ -7,7 +7,7 @@ import { rateLimit } from "../security/rate-limit";
 export type FormState = { ok: boolean; message: string; devLink?: string } | null;
 
 const CONSENT_TEXT = "I agree to receive the Nueva Asha Foundation newsletter by email. I can unsubscribe at any time.";
-const NOTIFY_TO = () => process.env["CONTACT_NOTIFY_EMAIL"] ?? "admin@nuevaasha.org";
+const NOTIFY_TO = () => process.env["CONTACT_NOTIFY_EMAIL"]?.trim().replace(/^(["'])(.*)\1$/, "$2") || "admin@nuevaasha.org";
 
 const email = z.string().trim().toLowerCase().email("Please enter a valid email address.").max(254);
 

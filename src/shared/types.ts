@@ -199,7 +199,7 @@ export type ContactMessage = {
 };
 
 /** Emails that Resend would send. In the prototype they are recorded here instead of being delivered. */
-export type OutboxEmail = { id: string; to: string; subject: string; text: string; kind: string; createdAt: string };
+export type OutboxEmail = { id: string; to: string; subject: string; text: string; kind: string; createdAt: string; status?: string };
 
 export type AuditEntry = { id: string; at: string; actor: string; action: string; entity: string; detail: string };
 

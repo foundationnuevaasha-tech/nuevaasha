@@ -80,6 +80,9 @@ export class AdminMessagesPage {
                   <p><span class="text-muted-foreground">To:</span> <span class="font-medium">{{ e.to }}</span></p>
                   <p class="text-muted-foreground"><span class="rounded-full bg-sand px-2 py-0.5 text-xs font-semibold text-ink/70">{{ e.kind }}</span> · {{ fmtDate(e.createdAt) }}</p>
                 </div>
+                @if (e.status) {
+                  <p [class]="'mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (e.status.startsWith('Sent') ? 'bg-leaf-100 text-leaf-800' : 'bg-red-100 text-red-800')">{{ e.status }}</p>
+                }
                 <p class="mt-2 font-semibold text-leaf-950">{{ e.subject }}</p>
                 <pre class="mt-2 whitespace-pre-wrap rounded-lg bg-sand/50 p-3 font-sans text-sm leading-relaxed">{{ e.text }}</pre>
               </li>
