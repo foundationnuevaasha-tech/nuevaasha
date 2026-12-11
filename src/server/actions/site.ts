@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { mutate, newId, now } from "../cms/store";
+import { contact } from "../../app/core/site";
+import { renderContactConfirmation, renderContactNotification } from "../contact-email";
 import { sendEmail, siteUrl } from "../email";
 import { rateLimit } from "../security/rate-limit";
 
@@ -122,22 +124,15 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const m = parsed.data;
 
+  const id = newId();
   await mutate((cms) => {
-    cms.messages.unshift({ id: newId(), createdAt: now(), status: "new", ...m });
+    cms.messages.unshift({ id, createdAt: now(), status: "new", ...m });
   });
 
-  await sendEmail({
-    to: NOTIFY_TO(),
-    kind: "contact-notification",
-    replyTo: m.email,
-    subject: `Website enquiry: ${m.subject}`,
-    text: `From: ${m.name} <${m.email}>${m.phone ? `\nPhone: ${m.phone}` : ""}\n\n${m.message}`,
-  });
-  await sendEmail({
-    to: m.email,
-    kind: "contact-confirmation",
-    subject: "We received your message — Nueva Asha Foundation",
-    text: `Dear ${m.name},\n\nThank you for contacting Nueva Asha Foundation. We have received your message and will reply soon.\n\nNueva Asha Foundation, Patna, Bihar`,
-  });
+  const details = { id, ...m, receivedAt: new Date() };
+  const notice = renderContactNotification(details, siteUrl());
+  await sendEmail({ to: NOTIFY_TO(), kind: "contact-notification", replyTo: m.email, ...notice });
+  const thanks = renderContactConfirmation(details, siteUrl());
+  await sendEmail({ to: m.email, kind: "contact-confirmation", replyTo: contact.email, ...thanks });
   return { ok: true, message: "Thank you! Your message has been sent. We'll be in touch soon." };
 }
