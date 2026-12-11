@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, formFields, type ActionResult } from '../core/api';
-import { rules, type Rule } from '../../shared/validation';
+import { cleanMobile, rules, type Rule } from '../../shared/validation';
 import { Icon } from './icon';
 
 let uid = 0;
@@ -73,6 +73,12 @@ abstract class ValidatedForm {
   protected recheck(e: Event) {
     const el = this.field(e);
     if (el && this.err(el.name)) this.check(e);
+  }
+  /** (input) on a phone box: digits only, never more than 10. */
+  protected fixPhone(e: Event) {
+    const el = e.target as HTMLInputElement;
+    const clean = cleanMobile(el.value);
+    if (el.value !== clean) el.value = clean;
   }
   protected validateAll(form: HTMLFormElement): boolean {
     const next: Record<string, string | null> = {};
@@ -171,7 +177,7 @@ const CONTACT_FIELD =
       </div>
       <div>
         <label for="c-phone" class="mb-1.5 block text-sm font-semibold text-ink/80">Phone number <span class="font-normal text-muted">(optional)</span></label>
-        <input id="c-phone" name="phone" type="tel" inputmode="tel" maxlength="20" [class]="cls('phone')" autocomplete="tel" placeholder="10-digit mobile number"
+        <input id="c-phone" name="phone" type="tel" inputmode="numeric" (input)="fixPhone($event)" [class]="cls('phone')" autocomplete="tel" placeholder="10-digit mobile number"
           [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? 'c-phone-err' : null" />
         @if (err('phone'); as m) { <p id="c-phone-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
@@ -240,7 +246,7 @@ export class ContactForm extends ActionForm {
       </div>
       <div>
         <label for="d-phone" class="mb-1.5 block text-sm font-semibold text-ink/80">Phone Number<span class="text-violet-600">*</span></label>
-        <input id="d-phone" name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="10-digit mobile number" [class]="cls('phone')"
+        <input id="d-phone" name="phone" type="tel" inputmode="numeric" required (input)="fixPhone($event)" autocomplete="tel" placeholder="10-digit mobile number" [class]="cls('phone')"
           [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? 'd-phone-err' : null" />
         @if (err('phone'); as m) { <p id="d-phone-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>

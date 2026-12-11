@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { mutate, newId, now } from "../cms/store";
 import { contact } from "../../app/core/site";
-import { EMAIL_RE, NAME_RE, PHONE_RE, phoneDigits } from "../../shared/validation";
+import { cleanMobile, EMAIL_RE, MOBILE_RE, NAME_RE } from "../../shared/validation";
 import { renderContactConfirmation, renderContactNotification } from "../contact-email";
 import { sendEmail, siteUrl } from "../email";
 import { rateLimit } from "../security/rate-limit";
@@ -112,7 +112,8 @@ const contactSchema = z.object({
     .string()
     .trim()
     .max(20)
-    .refine((v) => !v || PHONE_RE.test(phoneDigits(v)), "Please enter a valid 10-digit mobile number."),
+    .transform(cleanMobile)
+    .refine((v) => !v || MOBILE_RE.test(v), "Please enter a valid 10-digit mobile number."),
   subject: z.string().trim().min(3, "Please enter a subject.").max(150),
   message: z.string().trim().min(10, "Please write a slightly longer message.").max(5000),
 });

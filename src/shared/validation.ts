@@ -10,6 +10,19 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
 export const PHONE_RE = /^(?:(?:\+?91|0)?[6-9]\d{9}|\+\d{8,15})$/;
 
 export const phoneDigits = (v: string) => v.replace(/[\s()-]/g, '');
+/** What the phone boxes accept: a 10-digit Indian mobile number starting 6–9. */
+export const MOBILE_RE = /^[6-9]\d{9}$/;
+
+/**
+ * Keeps a phone box to digits only, max 10. A pasted "+91 98765 43210" or "098765 43210"
+ * becomes "9876543210"; typing an 11th digit is simply ignored.
+ */
+export function cleanMobile(raw: string): string {
+  let d = raw.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return d.slice(0, 10);
+}
 
 export type Rule = (value: string) => string | null;
 
@@ -25,7 +38,13 @@ export const rules = {
   phone:
     (required: boolean): Rule =>
     (v) =>
-      !len(v) ? (required ? 'Please enter your phone number.' : null) : !PHONE_RE.test(phoneDigits(v)) ? 'Please enter a valid 10-digit mobile number (or +country code for numbers outside India).' : null,
+      !len(v)
+        ? required ? 'Please enter your phone number.' : null
+        : v.trim().length !== 10
+          ? 'Please enter a 10-digit mobile number.'
+          : !MOBILE_RE.test(v.trim())
+            ? 'Mobile numbers start with 6, 7, 8 or 9.'
+            : null,
   text:
     (label: string, min: number, max: number): Rule =>
     (v) =>
