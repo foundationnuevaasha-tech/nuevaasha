@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, formFields, type ActionResult } from '../core/api';
+import { rules, type Rule } from '../../shared/validation';
 import { Icon } from './icon';
 
 let uid = 0;
@@ -45,8 +46,50 @@ export class FormStatus {
   protected devQuery = (l: string) => Object.fromEntries(new URLSearchParams(l.split('?')[1] ?? ''));
 }
 
-/** Shared submit flow: read fields → POST → show result → reset on success. */
-abstract class ActionForm {
+/**
+ * Inline validation: a field is checked when the visitor leaves it (focusout) and re-checked as they
+ * type once it has shown an error; everything is checked on submit and the first bad field is focused.
+ * Bind on the <form>: (focusout)="check($event)" (input)="recheck($event)", and add `novalidate`.
+ */
+abstract class ValidatedForm {
+  protected readonly rules: Record<string, Rule> = {};
+  protected readonly errors = signal<Record<string, string | null>>({});
+  protected readonly base: string = CONTACT_FIELD;
+
+  protected err(name: string) {
+    return this.errors()[name] ?? null;
+  }
+  protected cls(name: string) {
+    return this.base + (this.err(name) ? ' !border-red-500 !ring-4 !ring-red-100' : '');
+  }
+  private field(e: Event) {
+    const el = e.target as HTMLInputElement | HTMLTextAreaElement;
+    return el?.name && el.name in this.rules ? el : null;
+  }
+  protected check(e: Event) {
+    const el = this.field(e);
+    if (el) this.errors.update((x) => ({ ...x, [el.name]: this.rules[el.name](el.value) }));
+  }
+  protected recheck(e: Event) {
+    const el = this.field(e);
+    if (el && this.err(el.name)) this.check(e);
+  }
+  protected validateAll(form: HTMLFormElement): boolean {
+    const next: Record<string, string | null> = {};
+    let first: HTMLElement | null = null;
+    for (const [name, rule] of Object.entries(this.rules)) {
+      const el = form.elements.namedItem(name) as HTMLInputElement | null;
+      next[name] = rule(el?.value ?? '');
+      if (next[name] && !first) first = el;
+    }
+    this.errors.set(next);
+    first?.focus();
+    return !first;
+  }
+}
+
+/** Shared submit flow: validate → read fields → POST → show result → reset on success. */
+abstract class ActionForm extends ValidatedForm {
   protected readonly api = inject(Api);
   protected readonly pending = signal(false);
   protected readonly state = signal<ActionResult>(null);
@@ -54,12 +97,21 @@ abstract class ActionForm {
   protected async submit(e: Event, group: 'site' | 'auth' | 'admin', action: string) {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
+    if (!this.validateAll(form)) {
+      this.state.set({ ok: false, message: 'Please correct the highlighted fields.' });
+      return;
+    }
     this.pending.set(true);
     const res = await this.api.action(group, action, formFields(form));
     this.pending.set(false);
     this.state.set(res);
-    if (res?.ok) form.reset();
+    if (res?.ok) {
+      form.reset();
+      this.errors.set({});
+      this.onReset();
+    }
   }
+  protected onReset() {}
 }
 
 @Component({
@@ -103,27 +155,41 @@ const CONTACT_FIELD =
   imports: [Honeypot, FormStatus, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form (submit)="submit($event, 'site', 'contact')" class="relative grid gap-4 sm:grid-cols-2">
+    <form novalidate (submit)="submit($event, 'site', 'contact')" (focusout)="check($event)" (input)="recheck($event)" class="relative grid gap-4 sm:grid-cols-2">
       <app-honeypot />
       <div>
         <label for="c-name" class="mb-1.5 block text-sm font-semibold text-ink/80">Name<span class="text-violet-600">*</span></label>
-        <input id="c-name" name="name" required maxlength="100" [class]="field" autocomplete="name" />
+        <input id="c-name" name="name" required maxlength="100" [class]="cls('name')" autocomplete="name" placeholder="Your full name"
+          [attr.aria-invalid]="!!err('name')" [attr.aria-describedby]="err('name') ? 'c-name-err' : null" />
+        @if (err('name'); as m) { <p id="c-name-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="c-email" class="mb-1.5 block text-sm font-semibold text-ink/80">Email address<span class="text-violet-600">*</span></label>
-        <input id="c-email" name="email" type="email" required maxlength="254" [class]="field" autocomplete="email" />
+        <input id="c-email" name="email" type="email" inputmode="email" required maxlength="254" [class]="cls('email')" autocomplete="email" placeholder="name@example.com"
+          [attr.aria-invalid]="!!err('email')" [attr.aria-describedby]="err('email') ? 'c-email-err' : null" />
+        @if (err('email'); as m) { <p id="c-email-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="c-phone" class="mb-1.5 block text-sm font-semibold text-ink/80">Phone number <span class="font-normal text-muted">(optional)</span></label>
-        <input id="c-phone" name="phone" type="tel" maxlength="20" [class]="field" autocomplete="tel" />
+        <input id="c-phone" name="phone" type="tel" inputmode="tel" maxlength="20" [class]="cls('phone')" autocomplete="tel" placeholder="10-digit mobile number"
+          [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? 'c-phone-err' : null" />
+        @if (err('phone'); as m) { <p id="c-phone-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="c-subject" class="mb-1.5 block text-sm font-semibold text-ink/80">Subject<span class="text-violet-600">*</span></label>
-        <input id="c-subject" name="subject" required maxlength="150" [class]="field" />
+        <input id="c-subject" name="subject" required maxlength="150" [class]="cls('subject')" placeholder="What is this about?"
+          [attr.aria-invalid]="!!err('subject')" [attr.aria-describedby]="err('subject') ? 'c-subject-err' : null" />
+        @if (err('subject'); as m) { <p id="c-subject-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div class="sm:col-span-2">
         <label for="c-msg" class="mb-1.5 block text-sm font-semibold text-ink/80">Message<span class="text-violet-600">*</span></label>
-        <textarea id="c-msg" name="message" required minlength="10" maxlength="5000" rows="5" [class]="field + ' resize-y'"></textarea>
+        <textarea id="c-msg" name="message" required maxlength="5000" rows="5" [class]="cls('message') + ' resize-y'" placeholder="How can we help? (at least 10 characters)"
+          (input)="msgLen.set($any($event.target).value.trim().length)"
+          [attr.aria-invalid]="!!err('message')" [attr.aria-describedby]="err('message') ? 'c-msg-err' : 'c-msg-count'"></textarea>
+        <div class="mt-1.5 flex justify-between gap-3 text-xs">
+          <span id="c-msg-err" class="font-medium text-red-700">{{ err('message') }}</span>
+          <span id="c-msg-count" [class]="'shrink-0 ' + (msgLen() > 0 && msgLen() < 10 ? 'text-red-700' : 'text-muted')">{{ msgLen() }} / 5000</span>
+        </div>
       </div>
       <button type="submit" [disabled]="pending()"
         class="inline-flex items-center justify-center gap-2 rounded-full bg-leaf-700 px-6 py-3.5 font-semibold text-white transition hover:bg-leaf-900 disabled:opacity-60 sm:col-span-2">
@@ -134,7 +200,17 @@ const CONTACT_FIELD =
   `,
 })
 export class ContactForm extends ActionForm {
-  protected readonly field = CONTACT_FIELD;
+  protected override readonly rules = {
+    name: rules.name(),
+    email: rules.email(),
+    phone: rules.phone(false),
+    subject: rules.text('a subject', 3, 150),
+    message: rules.text('your message', 10, 5000),
+  };
+  protected readonly msgLen = signal(0);
+  protected override onReset() {
+    this.msgLen.set(0);
+  }
 }
 
 /** Donor details form (unchanged from the current site; payment integration is out of scope for the prototype). */
@@ -143,43 +219,66 @@ export class ContactForm extends ActionForm {
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form (submit)="onSubmit($event)" class="grid gap-4 sm:grid-cols-2">
+    <form novalidate (submit)="onSubmit($event)" (focusout)="check($event)" (input)="recheck($event)" class="grid gap-4 sm:grid-cols-2">
       <div>
         <label for="d-first" class="mb-1.5 block text-sm font-semibold text-ink/80">First Name<span class="text-violet-600">*</span></label>
-        <input id="d-first" required autocomplete="given-name" [class]="field" />
+        <input id="d-first" name="firstName" required maxlength="100" autocomplete="given-name" [class]="cls('firstName')"
+          [attr.aria-invalid]="!!err('firstName')" [attr.aria-describedby]="err('firstName') ? 'd-first-err' : null" />
+        @if (err('firstName'); as m) { <p id="d-first-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="d-last" class="mb-1.5 block text-sm font-semibold text-ink/80">Last name<span class="text-violet-600">*</span></label>
-        <input id="d-last" required autocomplete="family-name" [class]="field" />
+        <input id="d-last" name="lastName" required maxlength="100" autocomplete="family-name" [class]="cls('lastName')"
+          [attr.aria-invalid]="!!err('lastName')" [attr.aria-describedby]="err('lastName') ? 'd-last-err' : null" />
+        @if (err('lastName'); as m) { <p id="d-last-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="d-email" class="mb-1.5 block text-sm font-semibold text-ink/80">Your email<span class="text-violet-600">*</span></label>
-        <input id="d-email" type="email" required autocomplete="email" [class]="field" />
+        <input id="d-email" name="email" type="email" inputmode="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" [class]="cls('email')"
+          [attr.aria-invalid]="!!err('email')" [attr.aria-describedby]="err('email') ? 'd-email-err' : null" />
+        @if (err('email'); as m) { <p id="d-email-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <div>
         <label for="d-phone" class="mb-1.5 block text-sm font-semibold text-ink/80">Phone Number<span class="text-violet-600">*</span></label>
-        <input id="d-phone" type="tel" required autocomplete="tel" [class]="field" />
+        <input id="d-phone" name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="10-digit mobile number" [class]="cls('phone')"
+          [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? 'd-phone-err' : null" />
+        @if (err('phone'); as m) { <p id="d-phone-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
       <button type="submit"
         class="inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-700 sm:col-span-2">
         Donate Now <app-icon name="arrow" class="h-4 w-4" />
       </button>
-      <p role="status" class="h-5 text-center text-sm text-leaf-700 sm:col-span-2">
+      <p role="status" aria-live="polite" [class]="'min-h-5 text-center text-sm sm:col-span-2 ' + (done() ? 'text-leaf-700' : 'text-red-700')">
         @if (done()) {
           Thank you! We'll be in touch soon.
+        } @else if (invalid()) {
+          Please correct the highlighted fields.
         }
       </p>
     </form>
   `,
 })
-export class DonorForm {
-  protected readonly done = signal(false);
-  protected readonly field =
+export class DonorForm extends ValidatedForm {
+  protected override readonly base =
     'w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base outline-none sm:text-[15px] transition focus:border-leaf-500 focus:ring-4 focus:ring-leaf-100';
+  protected override readonly rules = {
+    firstName: rules.name('first name'),
+    lastName: rules.name('last name'),
+    email: rules.email(),
+    phone: rules.phone(true),
+  };
+  protected readonly done = signal(false);
+  protected readonly invalid = signal(false);
   protected onSubmit(e: Event) {
     e.preventDefault();
-    this.done.set(true);
-    (e.target as HTMLFormElement).reset();
+    const form = e.target as HTMLFormElement;
+    const ok = this.validateAll(form);
+    this.invalid.set(!ok);
+    this.done.set(ok);
+    if (ok) {
+      form.reset();
+      this.errors.set({});
+    }
   }
 }
 

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { mutate, newId, now } from "../cms/store";
 import { contact } from "../../app/core/site";
+import { EMAIL_RE, NAME_RE, PHONE_RE, phoneDigits } from "../../shared/validation";
 import { renderContactConfirmation, renderContactNotification } from "../contact-email";
 import { sendEmail, siteUrl } from "../email";
 import { rateLimit } from "../security/rate-limit";
@@ -105,14 +106,14 @@ export async function unsubscribe(_prev: FormState, fd: FormData): Promise<FormS
 /* ───────────── Contact form ───────────── */
 
 const contactSchema = z.object({
-  name: z.string().trim().min(1, "Please enter your name.").max(100),
-  email,
+  name: z.string().trim().min(2, "Please enter your name.").max(100).regex(NAME_RE, "Please use letters only in your name."),
+  email: email.regex(EMAIL_RE, "Please enter a valid email address."),
   phone: z
     .string()
     .trim()
     .max(20)
-    .regex(/^[+\d\s()-]*$/, "Please enter a valid phone number."),
-  subject: z.string().trim().min(1, "Please enter a subject.").max(150),
+    .refine((v) => !v || PHONE_RE.test(phoneDigits(v)), "Please enter a valid 10-digit mobile number."),
+  subject: z.string().trim().min(3, "Please enter a subject.").max(150),
   message: z.string().trim().min(10, "Please write a slightly longer message.").max(5000),
 });
 
