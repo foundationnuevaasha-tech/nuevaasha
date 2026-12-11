@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 import { getIssues, getPosts, getProjects, getStories } from './cms/queries';
+import { siteUrl } from './email';
 
 /** /robots.txt and /sitemap.xml (ported from app/robots.ts and app/sitemap.ts). */
-const site = () => (process.env['SITE_URL'] ?? 'http://localhost:4000').replace(/\/$/, '');
+const site = siteUrl;
 
 export function robotsTxt(_req: Request, res: Response) {
   res.type('text/plain').send(

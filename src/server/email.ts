@@ -1,4 +1,6 @@
 import { mutate, newId, now } from "./cms/store";
+import { currentRequest } from "./context";
+import { allowedHosts } from "./hosts";
 
 /**
  * Email delivery through Resend (https://resend.com/docs/api-reference/emails/send-email).
@@ -53,4 +55,26 @@ async function deliver({ html, replyTo, ...msg }: { to: string; subject: string;
 
 const unsubscribeUrl = (text: string) => text.match(/https?:\/\/\S+\/newsletter\/unsubscribe\?token=[\w-]+/)?.[0];
 
-export const siteUrl  = () => process.env["SITE_URL"] ?? "http://localhost:4000";
+/**
+ * Public address used in email links (confirm/unsubscribe, admin buttons, images).
+ * 1. SITE_URL if set. 2. The address the visitor is using, but only if it's one of our own hosts
+ * (a forged Host header can't plant a phishing link). 3. Vercel's production domain. 4. nuevaasha.org.
+ */
+export function siteUrl(): string {
+  const fixed = process.env["SITE_URL"]?.trim().replace(/^(["'])(.*)\1$/, "$2");
+  if (fixed) return fixed.replace(/\/$/, "");
+
+  try {
+    const { req } = currentRequest();
+    const host = req.hostname;
+    if (host && allowedHosts().includes(host)) {
+      const port = host === "localhost" ? req.get("host")?.split(":")[1] : undefined;
+      return `${host === "localhost" ? "http" : "https"}://${host}${port ? `:${port}` : ""}`;
+    }
+  } catch {
+    /* outside a request (scripts) */
+  }
+
+  const vercel = process.env["VERCEL_PROJECT_PRODUCTION_URL"];
+  return vercel ? `https://${vercel}` : "https://nuevaasha.org";
+}

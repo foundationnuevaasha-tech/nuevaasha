@@ -3,6 +3,7 @@ import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { apiRouter } from './server/api';
+import { allowedHosts } from './server/hosts';
 import { robotsTxt, sitemapXml } from './server/seo-files';
 import { newsletterPreview } from './server/admin-data';
 import cookieParser from 'cookie-parser';
@@ -20,17 +21,8 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const isDev = process.env['NODE_ENV'] !== 'production';
 
 const app = express();
-// Hostnames allowed to be server-rendered (Angular's SSRF guard). Extra hosts: ALLOWED_HOSTS=a.com,b.com
-// On Vercel, its own deployment/preview domains (set automatically by Vercel) are allowed too.
-const allowedHosts = [
-  'localhost',
-  'nuevaasha.org',
-  'www.nuevaasha.org',
-  'nuevaasha.vercel.app',
-  ...[process.env['VERCEL_URL'], process.env['VERCEL_BRANCH_URL'], process.env['VERCEL_PROJECT_PRODUCTION_URL']].filter((h): h is string => !!h),
-  ...(process.env['ALLOWED_HOSTS'] ?? '').split(',').map((h) => h.trim()).filter(Boolean),
-];
-const angularApp = new AngularNodeAppEngine({ allowedHosts });
+// Hostnames allowed to be server-rendered (Angular's SSRF guard); see server/hosts.ts.
+const angularApp = new AngularNodeAppEngine({ allowedHosts: allowedHosts() });
 
 app.disable('x-powered-by');
 // Behind one reverse proxy (Hostinger/Nginx) in production, so req.ip is the visitor's address.

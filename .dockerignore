@@ -1,0 +1,14 @@
+node_modules
+dist
+.angular
+.git
+.vercel
+.vscode
+.env
+.env.*
+!.env.example
+data
+backups
+media/images/_*
+media/images/naf-stars-2025-original.jpg
+*.log
