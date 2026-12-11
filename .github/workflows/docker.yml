@@ -55,5 +55,9 @@ jobs:
         env:
           WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        if: ${{ env.WEBHOOK != '' && env.TOKEN != '' }}
-        run: curl --fail --silent --show-error -H "Authorization: Bearer $TOKEN" "$WEBHOOK"
+        run: |
+          if [ -z "$WEBHOOK" ] || [ -z "$TOKEN" ]; then
+            echo "COOLIFY_WEBHOOK / COOLIFY_TOKEN not set: skipping auto-deploy (deploy manually in Coolify)."
+            exit 0
+          fi
+          curl --fail --silent --show-error -H "Authorization: Bearer $TOKEN" "$WEBHOOK"
