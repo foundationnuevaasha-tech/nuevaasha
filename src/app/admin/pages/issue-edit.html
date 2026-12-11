@@ -107,6 +107,14 @@
                   <span class="text-muted-foreground">· not emailed yet</span>
                 }
               </p>
+              <div class="flex flex-wrap items-center gap-3 rounded-lg bg-sand/60 p-3">
+                <app-publish-toggle list="issues" [id]="i.id" [published]="i.status === 'published'" />
+                @if (i.status === 'published') {
+                  <a [href]="'/newsletter/issues/' + i.slug" target="_blank" rel="noopener" class="text-sm font-semibold text-leaf-700 underline">View on website ↗</a>
+                } @else {
+                  <span class="text-xs text-muted-foreground">Drafts are hidden from the website. Publish to show it at /newsletter.</span>
+                }
+              </div>
               @if (blocked().length > 0) {
                 <p class="rounded-lg bg-gold-300/25 p-3 text-ink ring-1 ring-gold-400/60" role="alert">
                   Not cleared yet: {{ blockedTitles() }}. They appear in the preview and test email so the author can review them, but they are left out of the website archive, and the edition can't be sent until they are published with consent and the author's approval.
