@@ -127,6 +127,135 @@ ${button(replyHref, "Reply by email", C.violet)}${m.phone ? button(`tel:${m.phon
   return { subject: `New enquiry: ${m.subject} — ${m.name} [${ref}]`, html, text };
 }
 
+/* ───────────── Donate form ───────────── */
+
+export type DonorDetails = { id: string; firstName: string; lastName: string; email: string; phone: string; receivedAt: Date };
+
+/** Sent to the foundation's inbox when someone fills in the Donate form. */
+export function renderDonorNotification(d: DonorDetails, baseUrl: string) {
+  const base = baseUrl.replace(/\/$/, "");
+  const ref = refOf(d.id);
+  const name = `${d.firstName} ${d.lastName}`;
+  const when = istTime(d.receivedAt);
+  const replyHref = `mailto:${d.email}?subject=${encodeURIComponent(`Thank you for supporting Nueva Asha Foundation [${ref}]`)}`;
+
+  const details =
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line};">` +
+    detailRow("Name", `<strong>${esc(name)}</strong>`) +
+    detailRow("Email", `<a href="${esc(replyHref)}" style="color:${C.violet};">${esc(d.email)}</a>`) +
+    detailRow("Phone", `<a href="tel:+91${esc(d.phone)}" style="color:${C.violet};">+91 ${esc(d.phone)}</a>`) +
+    detailRow("Received", esc(when)) +
+    detailRow("Reference", esc(ref)) +
+    detailRow("Source", "Donate page on the website") +
+    `</table>`;
+
+  const next = `<div style="margin-top:22px;padding:16px 20px;border-left:4px solid ${C.gold};border-radius:8px;background:${C.cream};${SANS}font-size:14px;line-height:1.7;color:${C.ink};">
+<strong>Next step:</strong> this person wants to donate. The website has already emailed them the bank and UPI details.
+Please contact them to thank them, help with the payment, and send the receipt (80G, if applicable) once the money arrives.</div>`;
+
+  const actions = `<p style="margin:26px 0 10px;${SANS}font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${C.muted};">Quick actions</p>
+${button(replyHref, "Email donor", C.violet)}${button(`tel:+91${d.phone}`, "Call", C.leaf)}${button(`https://wa.me/91${d.phone}`, "WhatsApp", "#25a244")}${button(`${base}/admin/messages`, "Open in admin", C.sand, C.leafDark)}`;
+
+  const html = layout({
+    base,
+    preheader: `${name} (+91 ${d.phone}) wants to donate.`,
+    eyebrow: "New donation enquiry",
+    title: `${name} wants to donate`,
+    body: `<p style="margin:0 0 18px;${SANS}font-size:15px;line-height:1.6;color:${C.ink};">Someone filled in the <strong>Donate Now</strong> form on the website.</p>${details}${next}${actions}`,
+    footer: `This notification was sent automatically by the Nueva Asha Foundation website. A copy is saved in Admin &rarr; Contact messages.`,
+  });
+
+  const text = [
+    "NEW DONATION ENQUIRY",
+    "",
+    `Name:      ${name}`,
+    `Email:     ${d.email}`,
+    `Phone:     +91 ${d.phone}`,
+    `Received:  ${when}`,
+    `Reference: ${ref}`,
+    "",
+    "The donor has been emailed the bank and UPI details. Please contact them to thank them and help with the payment.",
+    `Admin: ${base}/admin/messages`,
+  ].join("\n");
+
+  return { subject: `New donation enquiry: ${name} [${ref}]`, html, text };
+}
+
+/** Sent to the donor: thank-you plus everything they need to pay (bank transfer, UPI ID, QR code). */
+export function renderDonorThanks(d: DonorDetails, baseUrl: string) {
+  const base = baseUrl.replace(/\/$/, "");
+  const ref = refOf(d.id);
+  const qr = (() => {
+    const u = cdn("/images/donate-qr.jpg", 360);
+    return u.startsWith("http") ? u.replace("f_auto", "f_jpg") : `${base}${u}`;
+  })();
+
+  const bankRow = (label: string, value: string) =>
+    `<tr><td style="padding:7px 0;width:130px;${SANS}font-size:13px;color:${C.muted};">${esc(label)}</td><td style="padding:7px 0;${SANS}font-size:15px;font-weight:bold;color:${C.ink};">${esc(value)}</td></tr>`;
+
+  const body = `<p style="margin:0 0 14px;${SANS}font-size:15px;line-height:1.7;color:${C.ink};">Dear ${esc(d.firstName)},</p>
+<p style="margin:0 0 14px;${SANS}font-size:15px;line-height:1.7;color:${C.ink};">Thank you for choosing to support Nueva Asha Foundation. Your generosity helps girls in Bihar stay in school, continue to higher education and build independent lives.</p>
+<p style="margin:0 0 22px;${SANS}font-size:15px;line-height:1.7;color:${C.ink};">You can make your donation using either option below. A member of our team will also contact you shortly.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:12px;background:${C.violetLight};"><tr><td style="padding:18px 22px;">
+  <p style="margin:0 0 8px;${SANS}font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${C.violet};">Option 1 &middot; Bank transfer</p>
+  <table role="presentation" cellpadding="0" cellspacing="0">
+    ${bankRow("Account name", bank.accountName)}${bankRow("Account number", bank.accountNumber)}${bankRow("IFSC", bank.ifsc)}${bankRow("Bank / branch", `ICICI Bank, ${bank.branch}`)}
+  </table>
+</td></tr></table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;border-radius:12px;background:${C.leafLight};"><tr>
+  <td valign="middle" style="padding:18px 22px;">
+    <p style="margin:0 0 8px;${SANS}font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${C.leaf};">Option 2 &middot; UPI</p>
+    <p style="margin:0 0 6px;${SANS}font-size:13px;color:${C.muted};">UPI ID</p>
+    <p style="margin:0 0 10px;${SANS}font-size:18px;font-weight:bold;color:${C.ink};">${esc(bank.upi)}</p>
+    <p style="margin:0;${SANS}font-size:13px;line-height:1.6;color:${C.muted};">Pay from any UPI app (GPay, PhonePe, Paytm, BHIM), or scan the QR code.</p>
+  </td>
+  <td valign="middle" align="right" style="padding:14px 18px 14px 0;width:130px;"><img src="${esc(qr)}" alt="UPI QR code for ${esc(bank.upi)}" width="120" style="display:block;width:120px;height:auto;border:0;border-radius:8px;" /></td>
+</tr></table>
+
+<p style="margin:22px 0 0;${SANS}font-size:15px;line-height:1.7;color:${C.ink};">After paying, please share the transaction ID or a screenshot on <a href="${esc(bank.whatsapp)}" style="color:${C.violet};font-weight:bold;text-decoration:none;">WhatsApp (${esc(contact.phone)})</a> or by email to <a href="mailto:${esc(bank.ceoEmail)}" style="color:${C.violet};font-weight:bold;text-decoration:none;">${esc(bank.ceoEmail)}</a>, quoting reference <strong style="color:${C.violet};">${esc(ref)}</strong>, so we can send your receipt.</p>
+
+<p style="margin:22px 0 10px;">${button(bank.whatsapp, "Share payment on WhatsApp", "#25a244")}${button(`${base}/projects`, "See the impact of your gift", C.leaf)}</p>
+
+<p style="margin:18px 0 0;${SANS}font-size:15px;line-height:1.7;color:${C.ink};">With gratitude,<br><strong>Team Nueva Asha Foundation</strong><br><span style="color:${C.muted};">Patna, Bihar</span></p>`;
+
+  const html = layout({
+    base,
+    preheader: `Thank you, ${d.firstName}! Here are the bank and UPI details for your donation.`,
+    eyebrow: `Reference ${ref}`,
+    title: "Thank you for your support",
+    body,
+    footer: `${orgFooter(base)}<br><br>You are receiving this one-time email because this address was entered in the Donate form on our website. If this wasn't you, please ignore it.`,
+  });
+
+  const text = [
+    `Dear ${d.firstName},`,
+    "",
+    "Thank you for choosing to support Nueva Asha Foundation. Your generosity helps girls in Bihar stay in school and build independent lives.",
+    "",
+    "OPTION 1 · BANK TRANSFER",
+    `Account name:   ${bank.accountName}`,
+    `Account number: ${bank.accountNumber}`,
+    `IFSC:           ${bank.ifsc}`,
+    `Bank / branch:  ICICI Bank, ${bank.branch}`,
+    "",
+    "OPTION 2 · UPI",
+    `UPI ID: ${bank.upi}`,
+    "",
+    `After paying, please share the transaction ID on WhatsApp (${contact.phone}) or email ${bank.ceoEmail}, quoting reference ${ref}, so we can send your receipt.`,
+    "",
+    "With gratitude,",
+    "Team Nueva Asha Foundation, Patna, Bihar",
+    "",
+    "—",
+    contact.address,
+    `${contact.phone} · ${contact.email} · ${base}`,
+  ].join("\n");
+
+  return { subject: `Thank you for supporting Nueva Asha Foundation [${ref}]`, html, text };
+}
+
 /** Sent to the visitor as an acknowledgement, with a copy of their message. */
 export function renderContactConfirmation(m: ContactDetails, baseUrl: string) {
   const base = baseUrl.replace(/\/$/, "");

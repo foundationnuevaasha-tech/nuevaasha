@@ -222,10 +222,11 @@ export class ContactForm extends ActionForm {
 /** Donor details form (unchanged from the current site; payment integration is out of scope for the prototype). */
 @Component({
   selector: 'app-donor-form',
-  imports: [Icon],
+  imports: [Honeypot, FormStatus, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form novalidate (submit)="onSubmit($event)" (focusout)="check($event)" (input)="recheck($event)" class="grid gap-4 sm:grid-cols-2">
+    <form novalidate (submit)="submit($event, 'site', 'donor')" (focusout)="check($event)" (input)="recheck($event)" class="relative grid gap-4 sm:grid-cols-2">
+      <app-honeypot />
       <div>
         <label for="d-first" class="mb-1.5 block text-sm font-semibold text-ink/80">First Name<span class="text-violet-600">*</span></label>
         <input id="d-first" name="firstName" required maxlength="100" autocomplete="given-name" [class]="cls('firstName')"
@@ -250,21 +251,15 @@ export class ContactForm extends ActionForm {
           [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? 'd-phone-err' : null" />
         @if (err('phone'); as m) { <p id="d-phone-err" class="mt-1.5 text-xs font-medium text-red-700">{{ m }}</p> }
       </div>
-      <button type="submit"
-        class="inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-700 sm:col-span-2">
-        Donate Now <app-icon name="arrow" class="h-4 w-4" />
+      <button type="submit" [disabled]="pending()"
+        class="inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-700 disabled:opacity-60 sm:col-span-2">
+        {{ pending() ? 'Sending…' : 'Donate Now' }} <app-icon name="arrow" class="h-4 w-4" />
       </button>
-      <p role="status" aria-live="polite" [class]="'min-h-5 text-center text-sm sm:col-span-2 ' + (done() ? 'text-leaf-700' : 'text-red-700')">
-        @if (done()) {
-          Thank you! We'll be in touch soon.
-        } @else if (invalid()) {
-          Please correct the highlighted fields.
-        }
-      </p>
+      <div class="text-center sm:col-span-2"><app-form-status [state]="state()" /></div>
     </form>
   `,
 })
-export class DonorForm extends ValidatedForm {
+export class DonorForm extends ActionForm {
   protected override readonly base =
     'w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base outline-none sm:text-[15px] transition focus:border-leaf-500 focus:ring-4 focus:ring-leaf-100';
   protected override readonly rules = {
@@ -273,19 +268,6 @@ export class DonorForm extends ValidatedForm {
     email: rules.email(),
     phone: rules.phone(true),
   };
-  protected readonly done = signal(false);
-  protected readonly invalid = signal(false);
-  protected onSubmit(e: Event) {
-    e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const ok = this.validateAll(form);
-    this.invalid.set(!ok);
-    this.done.set(ok);
-    if (ok) {
-      form.reset();
-      this.errors.set({});
-    }
-  }
 }
 
 /** Newsletter confirm / unsubscribe button (POST only — the emailed GET link never changes anything by itself). */

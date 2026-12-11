@@ -3,7 +3,7 @@ import { z } from "zod";
 import { mutate, newId, now } from "../cms/store";
 import { contact } from "../../app/core/site";
 import { cleanMobile, EMAIL_RE, MOBILE_RE, NAME_RE } from "../../shared/validation";
-import { renderContactConfirmation, renderContactNotification } from "../contact-email";
+import { renderContactConfirmation, renderContactNotification, renderDonorNotification, renderDonorThanks } from "../contact-email";
 import { sendEmail, siteUrl } from "../email";
 import { rateLimit } from "../security/rate-limit";
 
@@ -137,4 +137,45 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   const thanks = renderContactConfirmation(details, siteUrl());
   await sendEmail({ to: m.email, kind: "contact-confirmation", replyTo: contact.email, ...thanks });
   return { ok: true, message: "Thank you! Your message has been sent. We'll be in touch soon." };
+}
+
+/* ───────────── Donate form ───────────── */
+
+const personName = (label: string) =>
+  z.string().trim().min(2, `Please enter your ${label}.`).max(100).regex(NAME_RE, `Please use letters only in your ${label}.`);
+
+const donorSchema = z.object({
+  firstName: personName("first name"),
+  lastName: personName("last name"),
+  email: email.regex(EMAIL_RE, "Please enter a valid email address."),
+  phone: z.string().transform(cleanMobile).refine((v) => MOBILE_RE.test(v), "Please enter a valid 10-digit mobile number."),
+});
+
+export async function submitDonor(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (fd.get("website")) return { ok: true, message: "Thank you! We'll be in touch soon." };
+  if (!(await rateLimit("donor", 5, 10 * 60_000))) return { ok: false, message: "Too many attempts. Please try again later." };
+
+  const parsed = donorSchema.safeParse(Object.fromEntries(["firstName", "lastName", "email", "phone"].map((k) => [k, fd.get(k) ?? ""])));
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const d = parsed.data;
+
+  // Saved alongside contact messages so staff see it in Admin → Contact messages.
+  const id = newId();
+  await mutate((cms) => {
+    cms.messages.unshift({
+      id,
+      createdAt: now(),
+      status: "new",
+      name: `${d.firstName} ${d.lastName}`,
+      email: d.email,
+      phone: d.phone,
+      subject: "Donation enquiry (Donate page)",
+      message: `${d.firstName} ${d.lastName} filled in the Donate Now form and was emailed the bank and UPI details.`,
+    });
+  });
+
+  const details = { id, ...d, receivedAt: new Date() };
+  await sendEmail({ to: NOTIFY_TO(), kind: "donor-notification", replyTo: d.email, ...renderDonorNotification(details, siteUrl()) });
+  await sendEmail({ to: d.email, kind: "donor-thanks", replyTo: contact.email, ...renderDonorThanks(details, siteUrl()) });
+  return { ok: true, message: "Thank you! We've emailed you the bank and UPI details to complete your donation." };
 }

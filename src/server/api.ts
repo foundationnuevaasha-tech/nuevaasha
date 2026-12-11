@@ -30,6 +30,7 @@ const ACTIONS: Record<string, Record<string, Action>> = {
     'confirm-subscription': site.confirmSubscription,
     unsubscribe: site.unsubscribe,
     contact: site.submitContact,
+    donor: site.submitDonor,
   },
   auth: {
     login: auth.login,
