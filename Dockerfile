@@ -4,8 +4,10 @@
 # ── Build ──
 FROM node:22-slim AS build
 WORKDIR /app
-# Cap Node's memory so the Angular build fits on a small VPS (add swap on the host too).
-ENV NODE_OPTIONS=--max-old-space-size=1536 \
+# Node's memory cap for the build. GitHub Actions builds this image (see .github/workflows/docker.yml);
+# if you ever build on a small VPS instead, pass --build-arg NODE_MAX_MEM=1536 and add swap.
+ARG NODE_MAX_MEM=4096
+ENV NODE_OPTIONS=--max-old-space-size=${NODE_MAX_MEM} \
     NG_CLI_ANALYTICS=false \
     CI=true
 COPY package.json package-lock.json ./
