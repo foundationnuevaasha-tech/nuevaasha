@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, firstValueFrom, map, of, type Observable } from 'rxjs';
-import type { Album, GalleryImage, HomeSection, Issue, Partner, Post, Project, Scholarship, ScholarshipPage, Slide, Story } from '../../shared/types';
+import type { Album, GalleryImage, HomeSection, ImpactStat, Issue, Partner, Post, Project, Scholarship, ScholarshipPage, Slide, Story } from '../../shared/types';
 
 /** Result of a form action (contact, newsletter, admin saves). Mirrors the server's AdminState/FormState. */
 export type ActionResult = { ok: boolean; message: string; at?: number; redirect?: string; devLink?: string; email?: string } | null;
@@ -32,6 +32,7 @@ export class Api {
   partners = () => this.get<Partner[]>('partners');
   scholarships = () => this.get<{ programmes: Scholarship[]; page: ScholarshipPage }>('scholarships');
   homeSections = () => this.get<HomeSection[]>('home-sections');
+  impactStats = () => this.get<ImpactStat[]>('impact-stats');
 
   /** POST /api/:group/:action. Booleans become "on" (checkbox semantics the server actions expect). */
   action(group: 'site' | 'auth' | 'admin', name: string, fields: Fields = {}): Promise<ActionResult> {

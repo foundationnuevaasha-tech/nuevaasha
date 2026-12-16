@@ -156,12 +156,35 @@
             </div>
             <h3 class="sr-only">Impact and goals</h3>
             <div class="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
-              @for (o of outcomes; track o.label; let i = $index) {
+              @for (o of outcomes(); track o.id; let i = $index) {
                 <div appReveal [revealDelay]="i * 80" class="h-full">
-                  <div class="h-full bg-leaf-950/70 p-6 sm:p-8">
+                  <div class="flex h-full flex-col bg-leaf-950/70 p-6 sm:p-8">
                     <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/50">{{ o.label }}</p>
-                    <p class="mt-3 font-display text-5xl font-semibold text-gold-300 sm:text-6xl"><app-count-up [value]="o.value" /></p>
-                    <p class="mt-2 text-sm text-white/70">{{ o.sub }}</p>
+                    @if (o.hasCurrent) {
+                      <p class="mt-3 flex items-baseline gap-2">
+                        <span class="font-display text-5xl font-semibold text-gold-300 sm:text-6xl"><app-count-up [value]="o.current" /></span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-white/45">now</span>
+                      </p>
+                      <p class="mt-3 flex items-center justify-between gap-2 text-sm text-white/80">
+                        <span>Target <strong class="font-semibold text-white">{{ o.target }}</strong></span>
+                        @if (o.pct !== null) {
+                          <span class="text-xs text-gold-300">{{ o.pct }}%</span>
+                        }
+                      </p>
+                      @if (o.pct !== null) {
+                        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" [attr.aria-valuenow]="o.pct" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="o.label + ': ' + o.pct + '% of target'">
+                          <div class="h-full rounded-full bg-gradient-to-r from-gold-400 to-gold-300" [style.width.%]="o.pct"></div>
+                        </div>
+                      }
+                    } @else {
+                      <p class="mt-3 flex items-baseline gap-2">
+                        <span class="font-display text-5xl font-semibold text-gold-300 sm:text-6xl"><app-count-up [value]="o.target" /></span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-white/45">target</span>
+                      </p>
+                    }
+                    @if (o.note) {
+                      <p class="mt-3 text-sm text-white/70">{{ o.note }}</p>
+                    }
                   </div>
                 </div>
               }

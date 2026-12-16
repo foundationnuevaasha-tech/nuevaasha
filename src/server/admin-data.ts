@@ -56,6 +56,7 @@ const VIEWS: Record<string, View> = {
       return {
         slides: c.slides,
         homeSections: c.homeSections,
+        impactStats: c.impactStats,
         projects: c.projects,
         posts: c.posts,
         stories: c.stories,

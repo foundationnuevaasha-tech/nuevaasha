@@ -172,6 +172,34 @@ export async function saveSlide(_p: AdminState, fd: FormData): Promise<AdminStat
   });
 }
 
+/* ═════════════ Homepage impact numbers ═════════════ */
+
+/** A short display value like "100", "95%", "21+", "1,200" or "₹5L" (empty allowed for "current"). */
+const statValue = (required: boolean) =>
+  z
+    .string()
+    .trim()
+    .max(12, "Keep numbers short (12 characters max), e.g. 100, 95% or 21+.")
+    .refine((v) => !required || v.length > 0, "Each card needs a target.");
+
+export async function saveImpactStats(_p: AdminState, fd: FormData): Promise<AdminState> {
+  return guarded("carousel.manage", async (actor) => {
+    await mutate(
+      (cms) => {
+        cms.impactStats = cms.impactStats.map((s, i) => ({
+          id: s.id,
+          label: text(40).parse(get(fd, `label_${i}`)),
+          current: statValue(false).parse(get(fd, `current_${i}`)),
+          target: statValue(true).parse(get(fd, `target_${i}`)),
+          note: optionalText(80).parse(get(fd, `note_${i}`)),
+        }));
+      },
+      { actor, action: "update", entity: "homepage impact numbers", detail: "Current & target values" }
+    );
+    return "Impact numbers saved. The homepage updates within a few seconds.";
+  });
+}
+
 /* ═════════════ Projects ═════════════ */
 
 const projectSchema = z.object({

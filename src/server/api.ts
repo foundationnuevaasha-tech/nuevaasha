@@ -44,6 +44,7 @@ const ACTIONS: Record<string, Record<string, Action>> = {
     'move-item': admin.moveItem,
     'delete-item': admin.deleteItem,
     'save-slide': admin.saveSlide,
+    'save-impact-stats': admin.saveImpactStats,
     'save-project': admin.saveProject,
     'save-post': admin.savePost,
     'save-story': admin.saveStory,
@@ -126,6 +127,7 @@ export function apiRouter() {
   r.get('/public/partners', handle(async (_q, res) => res.json(await q.getPartners())));
   r.get('/public/scholarships', handle(async (_q, res) => res.json(await q.getScholarships())));
   r.get('/public/home-sections', handle(async (_q, res) => res.json(await q.getHomeSections())));
+  r.get('/public/impact-stats', handle(async (_q, res) => res.json(await q.getImpactStats())));
 
   /* ── Admin read views (per-page data, per-page permission checks) ── */
   r.use('/admin/data', adminDataRouter());

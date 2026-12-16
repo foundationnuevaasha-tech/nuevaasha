@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { catchError, firstValueFrom, map, of } from 'rxjs';
 import type { Permission, Role } from '../../shared/rbac';
 import type {
-  Album, AuditEntry, Campaign, ConsentEvent, ContactMessage, GalleryImage, HomeSection, Issue, Media, OutboxEmail, Partner, Post, Project, Scholarship,
+  Album, AuditEntry, Campaign, ConsentEvent, ContactMessage, GalleryImage, HomeSection, ImpactStat, Issue, Media, OutboxEmail, Partner, Post, Project, Scholarship,
   ScholarshipPage, Slide, Story, Subscriber,
 } from '../../shared/types';
 
@@ -14,6 +14,7 @@ export type AdminSession = { userId: string; name: string; email: string; role: 
 export type ContentView = {
   slides: Slide[];
   homeSections: HomeSection[];
+  impactStats: ImpactStat[];
   projects: Project[];
   posts: Post[];
   stories: Story[];

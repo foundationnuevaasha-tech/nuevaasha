@@ -221,6 +221,9 @@ export type HomeSectionKey =
 
 export type HomeSection = { key: HomeSectionKey; label: string; enabled: boolean };
 
+/** Impact numbers on the homepage (flagship section): where we are now vs. the goal. Values are display text, e.g. "100", "95%", "21+". */
+export type ImpactStat = { id: string; label: string; current: string; target: string; note: string };
+
 export type Cms = {
   version: 1;
   media: Media[];
@@ -241,4 +244,5 @@ export type Cms = {
   outbox: OutboxEmail[];
   audit: AuditEntry[];
   homeSections: HomeSection[];
+  impactStats: ImpactStat[];
 };

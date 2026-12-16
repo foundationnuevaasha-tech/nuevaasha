@@ -116,7 +116,7 @@ export const seed: Cms = {
         "Life skills, mentorship, and local role models",
         "Pay-it-forward pledge: Graduates mentor or give back ₹6,000/year when employed",
       ],
-      outcomes: ["95% retention", "Marriage delayed to age 22+", "80% higher education or job placement"],
+      outcomes: ["95% retention", "Marriage delayed to age 21+", "80% higher education or job placement"],
       projectStatus: "ongoing",
       status: "published",
       order: 1,
@@ -436,7 +436,7 @@ For the neighbourhood, the centre is a place where every child, girls included, 
       "Offering mentorship and guidance to prepare students for higher education and future careers",
       "Building confidence, leadership skills, and life skills so young women can become role models in their communities",
     ],
-    impact: ["95% retention", "Marriage delayed to age 22+", "80% higher education or job placement"],
+    impact: ["95% retention", "Marriage delayed to age 21+", "80% higher education or job placement"],
     enquiry: "For scholarship enquiries, call +91 87091 24026 or email admin@nuevaasha.org.",
   },
 
@@ -489,5 +489,13 @@ For the neighbourhood, the centre is a place where every child, girls included, 
     { key: "sdg", label: "SDG commitment", enabled: true },
     { key: "newsletter", label: "Newsletter sign-up", enabled: true },
     { key: "contact", label: "Contact", enabled: true },
+  ],
+
+  // Targets from the NAF Stars programme; "current" is filled in from Admin → Homepage & carousel.
+  impactStats: [
+    { id: "girls", label: "Girls supported", current: "", target: "100", note: "100 Girls. 1 Mission." },
+    { id: "retention", label: "Retention", current: "", target: "95%", note: "Girls stay in school" },
+    { id: "marriage", label: "Marriage age", current: "", target: "21+", note: "Marriage delayed to age 21+" },
+    { id: "progression", label: "Progression", current: "", target: "80%", note: "Higher education or job placement" },
   ],
 };

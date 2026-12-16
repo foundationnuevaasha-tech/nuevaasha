@@ -14,7 +14,7 @@ const LOADING = `<p class="text-muted-foreground">Loading…</p>`;
 
 @Component({
   selector: 'app-admin-homepage',
-  imports: [RouterLink, Lucide, PageTitle, Panel, StatusBadge, MoveButtons, EnableToggle, PublishToggle, DeleteButton, HeroCarousel, NoAccess],
+  imports: [RouterLink, Lucide, PageTitle, Panel, StatusBadge, MoveButtons, EnableToggle, PublishToggle, DeleteButton, HeroCarousel, NoAccess, ActionForm, SubmitButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-title heading="Homepage & carousel" lead="Manage the slides at the top of the homepage and choose which homepage sections are shown, and in what order.">
@@ -63,6 +63,41 @@ const LOADING = `<p class="text-muted-foreground">Loading…</p>`;
           }
         </app-panel>
 
+        <app-panel heading="Impact numbers (current vs. target)" extra="mt-6">
+          <p class="mb-4 text-sm text-muted-foreground">
+            Shown in the “Flagship programme &amp; impact” section. Write numbers the way they should appear, e.g. <strong>40</strong>, <strong>95%</strong>, <strong>21+</strong>.
+            Leave <em>Current</em> empty to show only the target.
+          </p>
+          <app-action-form action="admin/save-impact-stats" formClass="block space-y-4">
+            <div class="grid gap-4 md:grid-cols-2">
+              @for (s of r.data.impactStats; track s.id; let i = $index) {
+                <fieldset class="space-y-3 rounded-xl border bg-sand/30 p-4">
+                  <legend class="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Card {{ i + 1 }}</legend>
+                  <div class="space-y-1.5">
+                    <label [for]="'label_' + i" [class]="label">Title</label>
+                    <input [id]="'label_' + i" [name]="'label_' + i" required maxlength="40" [class]="inputCls" [value]="s.label" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                      <label [for]="'current_' + i" [class]="label">Current</label>
+                      <input [id]="'current_' + i" [name]="'current_' + i" maxlength="12" [class]="inputCls" [value]="s.current" placeholder="e.g. 40" />
+                    </div>
+                    <div class="space-y-1.5">
+                      <label [for]="'target_' + i" [class]="label">Target *</label>
+                      <input [id]="'target_' + i" [name]="'target_' + i" required maxlength="12" [class]="inputCls" [value]="s.target" />
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label [for]="'note_' + i" [class]="label">Note under the number</label>
+                    <input [id]="'note_' + i" [name]="'note_' + i" maxlength="80" [class]="inputCls" [value]="s.note" />
+                  </div>
+                </fieldset>
+              }
+            </div>
+            <app-submit pendingLabel="Saving…">Save impact numbers</app-submit>
+          </app-action-form>
+        </app-panel>
+
         <app-panel heading="Homepage sections" extra="mt-6">
           <p class="mb-4 text-sm text-muted-foreground">The carousel always appears first. Use the arrows to reorder the sections below it, or disable a section to hide it.</p>
           <ul class="divide-y">
@@ -90,6 +125,8 @@ const LOADING = `<p class="text-muted-foreground">Loading…</p>`;
 })
 export class AdminHomepagePage {
   protected readonly view = inject(AdminData).view('content');
+  protected readonly label = LABEL;
+  protected readonly inputCls = INPUT;
   protected readonly btnPrimary = btn();
   protected readonly btnOutline = btn('outline', 'sm');
   protected readonly slides = computed(() => {

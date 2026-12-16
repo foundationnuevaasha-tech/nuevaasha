@@ -69,6 +69,10 @@ export async function getScholarships() {
   return { programmes: scholarships.filter((s) => s.enabled).sort(byOrder), page: scholarshipPage };
 }
 
+export async function getImpactStats() {
+  return (await getCms()).impactStats;
+}
+
 export async function getHomeSections() {
   return (await getCms()).homeSections;
 }

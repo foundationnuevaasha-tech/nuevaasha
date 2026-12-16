@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
 
 /**
- * Counts a stat like "100", "95%", "22+", "65M" or "3,00,000" up from 0 every time it scrolls
+ * Counts a stat like "100", "95%", "21+", "65M" or "3,00,000" up from 0 every time it scrolls
  * into view (ported from CountUp.tsx). Non-numeric prefix/suffix is kept as-is. The server
  * renders the final value, so it reads correctly without JavaScript.
  */

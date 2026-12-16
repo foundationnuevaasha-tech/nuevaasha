@@ -34,12 +34,8 @@ const PROVIDE = [
   'Pay-it-forward pledge: Graduates mentor or give back ₹6,000/year when employed',
 ];
 
-const OUTCOMES = [
-  { value: '100', label: 'Girls supported', sub: '100 Girls. 1 Mission.' },
-  { value: '95%', label: 'Retention', sub: 'Girls stay in school' },
-  { value: '22+', label: 'Marriage age', sub: 'Marriage delayed to age 22+' },
-  { value: '80%', label: 'Progression', sub: 'Higher education or job placement' },
-];
+/** "1,200" / "95%" / "21+" -> 1200 / 95 / 21; NaN when there's no number. */
+const num = (v: string) => parseFloat(v.replace(/,/g, '').replace(/^[^\d.]+/, ''));
 
 const SDGS = [
   { src: '/images/sdg-04.jpg', alt: 'SDG 4: Quality Education' },
@@ -61,7 +57,15 @@ export class HomePage {
   protected readonly inr = inr;
   protected readonly whatWeDo = WHAT_WE_DO;
   protected readonly provide = PROVIDE;
-  protected readonly outcomes = OUTCOMES;
+  /** Impact cards (edited in Admin → Homepage & carousel): current figure, target and progress towards it. */
+  private readonly impactRaw = toSignal(this.api.impactStats(), { initialValue: [] });
+  protected readonly outcomes = computed(() =>
+    this.impactRaw().map((s) => {
+      const cur = num(s.current), tgt = num(s.target);
+      const pct = s.current && tgt > 0 && !isNaN(cur) ? Math.max(0, Math.min(100, Math.round((cur / tgt) * 100))) : null;
+      return { ...s, hasCurrent: !!s.current, pct };
+    })
+  );
   protected readonly sdgs = SDGS;
   protected readonly contactRows: { icon: IconName; label: string; value: string; href?: string; c: string }[] = [
     { icon: 'phone', label: 'Contact', value: contact.phone, href: contact.phoneHref, c: 'bg-leaf-50 text-leaf-700' },
