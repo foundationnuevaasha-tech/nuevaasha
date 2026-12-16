@@ -80,7 +80,7 @@ const LOADING = `<p class="text-muted-foreground">Loading…</p>`;
                   <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                       <label [for]="'current_' + i" [class]="label">Current</label>
-                      <input [id]="'current_' + i" [name]="'current_' + i" maxlength="12" [class]="inputCls" [value]="s.current" placeholder="e.g. 40" />
+                      <input [id]="'current_' + i" [name]="'current_' + i" maxlength="12" [class]="inputCls" [value]="s.current" placeholder="e.g. 40, 70% or In progress" />
                     </div>
                     <div class="space-y-1.5">
                       <label [for]="'target_' + i" [class]="label">Target *</label>

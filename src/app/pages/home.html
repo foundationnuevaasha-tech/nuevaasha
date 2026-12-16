@@ -164,7 +164,9 @@
                       <div>
                         <p class="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-gold-300/80">Current</p>
                         <p class="mt-1 font-display text-4xl font-semibold text-gold-300 sm:text-5xl">
-                          @if (o.hasCurrent) {
+                          @if (o.currentIsText) {
+                            <span class="block pt-2 text-xl leading-tight sm:text-2xl">{{ o.current }}</span>
+                          } @else if (o.hasCurrent) {
                             <app-count-up [value]="o.current" />
                           } @else {
                             <span class="text-white/30" aria-label="Not yet reported">—</span>

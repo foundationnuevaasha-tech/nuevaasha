@@ -63,7 +63,7 @@ export class HomePage {
     this.impactRaw().map((s) => {
       const cur = num(s.current), tgt = num(s.target);
       const pct = s.current && tgt > 0 && !isNaN(cur) ? Math.max(0, Math.min(100, Math.round((cur / tgt) * 100))) : null;
-      return { ...s, hasCurrent: !!s.current, pct };
+      return { ...s, hasCurrent: !!s.current, currentIsText: !!s.current && !/\d/.test(s.current), pct };
     })
   );
   protected readonly sdgs = SDGS;
