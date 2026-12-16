@@ -366,13 +366,14 @@
                   @for (r of contactRows; track r.label) {
                     <li>
                       @if (r.href) {
-                        <a [href]="r.href" class="flex gap-4 rounded-2xl p-3 transition hover:bg-cream"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></a>
+                        <a [href]="r.href" [attr.target]="r.href.startsWith('http') ? '_blank' : null" [attr.rel]="r.href.startsWith('http') ? 'noopener noreferrer' : null" class="flex gap-4 rounded-2xl p-3 transition hover:bg-cream"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></a>
                       } @else {
                         <div class="flex gap-4 rounded-2xl p-3"><ng-container *ngTemplateOutlet="row; context: { $implicit: r }" /></div>
                       }
                     </li>
                   }
                 </ul>
+                <app-address-map class="mt-6" />
               </div>
             </div>
             <div appReveal [revealDelay]="150" class="lg:col-span-7">

@@ -6,7 +6,8 @@ import { FIELD } from '../../shared/field-photos';
 import { inr } from '../../shared/rich-text';
 import { Api } from '../core/api';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, Seo } from '../core/seo';
-import { contact, links } from '../core/site';
+import { contact, links, map } from '../core/site';
+import { AddressMap } from '../ui/address-map';
 import { BiharMap } from '../ui/bihar-map';
 import { CdnPipe } from '../ui/cdn.pipe';
 import { CountUp } from '../ui/count-up';
@@ -49,7 +50,7 @@ const SDGS = [
 
 @Component({
   selector: 'app-home-page',
-  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, FitImage, CdnPipe, Icon, Reveal, SectionHead, Eyebrow, SampleBadge, CountUp, BiharMap, NewsletterForm, ContactForm],
+  imports: [NgTemplateOutlet, RouterLink, HeroCarousel, FitImage, CdnPipe, AddressMap, Icon, Reveal, SectionHead, Eyebrow, SampleBadge, CountUp, BiharMap, NewsletterForm, ContactForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
 })
@@ -65,7 +66,7 @@ export class HomePage {
   protected readonly contactRows: { icon: IconName; label: string; value: string; href?: string; c: string }[] = [
     { icon: 'phone', label: 'Contact', value: contact.phone, href: contact.phoneHref, c: 'bg-leaf-50 text-leaf-700' },
     { icon: 'mail', label: 'Support', value: contact.email, href: `mailto:${contact.email}`, c: 'bg-violet-50 text-violet-600' },
-    { icon: 'pin', label: 'Address', value: contact.address, c: 'bg-gold-300/30 text-gold-500' },
+    { icon: 'pin', label: 'Address', value: contact.address, href: map.open, c: 'bg-gold-300/30 text-gold-500' },
   ];
 
   protected readonly slides = toSignal(this.api.slides(), { initialValue: [] });

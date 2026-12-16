@@ -41,7 +41,7 @@ const csp = (nonce: string) => [
   "img-src 'self' data: blob: https://res.cloudinary.com",
   "font-src 'self'",
   `connect-src 'self' https://api.cloudinary.com${isDev ? ' ws: wss:' : ''}`,
-  "frame-src 'none'",
+  "frame-src https://www.google.com https://maps.google.com", // office map on the contact sections
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
