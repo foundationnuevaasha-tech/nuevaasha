@@ -83,7 +83,7 @@ export async function confirmSubscription(_prev: FormState, fd: FormData): Promi
     to: sub.email,
     kind: "newsletter-welcome",
     subject: "You're subscribed to Nueva Asha Foundation updates",
-    text: `Thank you for subscribing. You'll receive our monthly project updates.\n\nUnsubscribe at any time: ${siteUrl()}/newsletter/unsubscribe?token=${sub.token}`,
+    text: `Thank you for subscribing. You'll receive our newsletters and other updates.\n\nUnsubscribe at any time: ${siteUrl()}/newsletter/unsubscribe?token=${sub.token}`,
   });
   return { ok: true, message: "Thank you! Your subscription is confirmed." };
 }

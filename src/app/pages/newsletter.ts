@@ -20,7 +20,7 @@ import { NotFoundPage } from './not-found';
   template: `
     <app-page-hero [crumbs]="[{ label: 'Newsletter' }]" eyebrow="Newsletter">
       Stay in touch
-      <span lead>Get our monthly update in your inbox. We confirm every sign-up by email before adding you to the list.</span>
+      <span lead>Get our newsletters and other updates in your inbox. We confirm every sign-up by email before adding you to the list.</span>
     </app-page-hero>
     <section class="pb-24">
       <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
@@ -67,13 +67,13 @@ export class NewsletterPage {
   protected readonly issues = toSignal(inject(Api).issues(), { initialValue: [] });
   protected readonly monthLabel = monthLabel;
   protected readonly points = [
-    'Monthly project and field updates',
+    'Project and field updates',
     'Scholarship announcements and results',
     'Stories from students and communities',
-    'One email a month; unsubscribe from any email with one click',
+    'No spam; unsubscribe from any email with one click',
   ];
   constructor() {
-    inject(Seo).set({ title: 'Newsletter', description: 'Subscribe to monthly updates from Nueva Asha Foundation: project news, scholarship updates and stories.' });
+    inject(Seo).set({ title: 'Newsletter', description: 'Subscribe to newsletters and updates from Nueva Asha Foundation: project news, scholarship updates and stories.' });
   }
 }
 
@@ -85,7 +85,7 @@ export class NewsletterPage {
   template: `
     <app-page-hero [crumbs]="[{ label: 'Newsletter', href: '/newsletter' }, { label: kind() === 'confirm' ? 'Confirm' : 'Unsubscribe' }]">
       {{ kind() === 'confirm' ? 'Confirm your subscription' : 'Unsubscribe' }}
-      <span lead>{{ kind() === 'confirm' ? 'Press the button below to start receiving our monthly updates.' : 'Press the button below and we will stop sending you the newsletter.' }}</span>
+      <span lead>{{ kind() === 'confirm' ? 'Press the button below to start receiving our newsletters and updates.' : 'Press the button below and we will stop sending you the newsletter.' }}</span>
     </app-page-hero>
     <section class="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
       <app-token-form [kind]="kind()" [token]="token() ?? ''" />
