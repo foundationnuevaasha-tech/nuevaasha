@@ -5,10 +5,10 @@ export const CDN_CLOUD = "bhobf7oa";
 export const CDN_FILES: Readonly<Record<string, number>> = {
   "/images/donate-qr.jpg": 1796729084,
   "/images/field/learning-centre-children.jpg": 1796729085,
-  "/images/field/learning-centre-lohanipur.jpg": 1796729086,
+  "/images/field/learning-centre-lohanipur.jpg": 1797414619,
   "/images/field/learning-centre-slates.jpg": 1796729086,
-  "/images/field/project-sneha-kadamkuan.jpg": 1796729087,
-  "/images/field/project-sneha-lohanipur.jpg": 1796729088,
+  "/images/field/project-sneha-kadamkuan.jpg": 1797414621,
+  "/images/field/project-sneha-lohanipur.jpg": 1797414622,
   "/images/logo.png": 1796729089,
   "/images/naf-stars-2025-original.jpg": 1796729089,
   "/images/naf-stars.jpg": 1796729090,
