@@ -11,7 +11,7 @@ import { Icon } from './icon';
   host: { class: 'block' },
   template: `
     <div class="overflow-hidden rounded-2xl bg-sand ring-1 ring-black/5">
-      <iframe [src]="src" title="Map showing Nueva Asha Foundation, {{ address }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      <iframe [src]="src" title="Map showing Nueva Asha Foundation, {{ address }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
         class="block aspect-[4/3] w-full border-0 sm:aspect-[16/10]" allowfullscreen></iframe>
       <a [href]="openUrl" target="_blank" rel="noopener noreferrer"
         class="flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-semibold text-leaf-800 transition hover:bg-cream">
